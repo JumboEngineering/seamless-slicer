@@ -304,7 +304,7 @@ footer small { flex-basis: 100%; color: var(--footer-small); }
       <p class="sub" lang="de">Seamless Slicer druckt im Vasenmodus – als eine einzige, durchgehende Spirale – und baut Kreuzrippen in genau diesen Pfad ein. Von Schicht zu Schicht wandern sie schräg weiter und bilden innen ein Rautenfachwerk: leicht wie eine Feder, steif wie das massive Bauteil.</p>
       <p class="sub" lang="en">Seamless Slicer prints in vase mode – as one single, continuous spiral – and builds cross ribs into that very path. Layer by layer they move on diagonally and form a diamond lattice inside: light as a feather, stiff as the solid part.</p>
       <div class="cta">
-        <a class="btn btn-primary" data-gh="releases" href="#loslegen">
+        <a class="btn btn-primary" data-gh="download" href="#loslegen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
           <span lang="de">Für Windows herunterladen</span><span lang="en">Download for Windows</span>
         </a>
@@ -720,7 +720,7 @@ build.cmd</pre></div>
       slug = owner + '/' + (first && !/\.html?$/i.test(first) ? first : owner + '.github.io');
     }
     if (!slug) return;
-    var base = 'https://github.com/' + slug, target = { repo: base, releases: base + '/releases/latest', readme: base + '#readme', license: base + '/blob/HEAD/LICENSE', issues: base + '/issues/new/choose' };
+    var base = 'https://github.com/' + slug, target = { repo: base, releases: base + '/releases/latest', download: base + '/releases/latest/download/SeamlessSlicer.exe',readme: base + '#readme', license: base + '/blob/HEAD/LICENSE', issues: base + '/issues/new/choose' };
     Array.prototype.forEach.call(document.querySelectorAll('[data-gh]'), function (a) { a.href = target[a.dataset.gh] || base; });
   })();
 
