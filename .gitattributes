@@ -1,0 +1,13 @@
+# Zeilenenden einheitlich halten, Modelle und Bilder nie umwandeln
+* text=auto
+*.cs    text eol=lf
+*.md    text eol=lf
+*.html  text eol=lf
+*.js    text eol=lf
+*.cmd   text eol=crlf
+*.stl   binary
+*.step  -text
+*.stp   -text
+*.ico   binary
+*.png   binary
+*.jpg   binary

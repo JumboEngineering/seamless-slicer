@@ -1,0 +1,17 @@
+# Seamless Slicer – Dateien, die nicht ins Repo gehören
+
+# Programm: wird als Release auf GitHub angehängt, nicht eingecheckt
+*.exe
+
+# Persönliche Einstellungen (entstehen beim Schließen neben der .exe)
+SeamlessSlicer.ini
+
+# Ausgaben beim Testen
+*.gcode
+*.gcode.txt
+
+# Werkzeug- und Systemdateien
+.claude/
+.vs/
+Thumbs.db
+desktop.ini
