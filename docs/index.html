@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seamless Slicer – Vasenmodus mit Kreuzrippen</title>
 <meta name="description" content="Seamless Slicer druckt im Vasenmodus – ein Pfad, keine Naht – und baut Kreuzrippen ein, die innen ein Rautenfachwerk bilden. Für Flügel, Leitwerke, Vasen. Windows, STL und STEP.">
-<meta name="theme-color" content="#0f1217">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1217" media="(prefers-color-scheme: dark)">
 <!-- GitHub-Repo als "name/repo" eintragen. Leer lassen = auf GitHub Pages automatisch aus der Adresse ermitteln. -->
 <meta name="github-repo" content="JumboEngineering/seamless-slicer">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -17,10 +18,16 @@
   --accent: #f2a11f; --accent-ink: #8f5700; --accent-soft: #fcefd6;
   --wall: #d72323; --rib: #dea800; --fill: #3ca05a; --brim: #3c78d7; --guide: #9650d2;
   --plate: #fcfcfd; --grid: rgba(20, 30, 55, .055);
-  --code-bg: #11151c; --code-text: #e6eaf0;
+  --code-bg: #f1efe9; --code-text: #1d2430; --code-comment: #737b89; --code-line: var(--line);
   --shadow: 0 1px 2px rgba(16, 20, 28, .05), 0 10px 30px rgba(16, 20, 28, .08);
   --radius: 18px;
-  --hero-bg: #0f1217; --hero-text: #eef1f6; --hero-muted: #a6afbd;
+  /* Navigation, Kopfband, Bildrahmen und Fuß: hell (dunkle Werte unten) */
+  --nav-bg: rgba(246, 245, 241, .84); --nav-line: rgba(20, 30, 55, .09); --nav-text: #151a22; --nav-muted: #5a6271;
+  --nav-strong: #0b0f15; --nav-hover: rgba(20, 30, 55, .06); --nav-pressed: rgba(20, 30, 55, .09); --nav-btn-line: rgba(20, 30, 55, .16);
+  --hero-bg: #efede7; --hero-text: #151a22; --hero-title: #151a22; --hero-muted: #5a6271; --hero-accent: #b87000; --hero-eyebrow: #8f5700;
+  --hero-dot: rgba(20, 30, 55, .075); --hero-glow: rgba(242, 161, 31, .12); --hero-line: rgba(20, 30, 55, .22); --hero-hover: rgba(20, 30, 55, .06);
+  --frame-bg: #efede7; --frame-cap: #5a6271;
+  --footer-bg: #efede7; --footer-text: #151a22; --footer-muted: #5a6271; --footer-small: #737b89; --footer-line: var(--line);
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
   --mono: "Cascadia Code", "Cascadia Mono", ui-monospace, Consolas, "SFMono-Regular", Menlo, monospace;
@@ -32,8 +39,14 @@
     --text: #e8ecf2; --muted: #9aa3b1; --line: #252c37; --line-2: #313a47;
     --accent-ink: #f5b54a; --accent-soft: rgba(242, 161, 31, .13);
     --plate: #10141a; --grid: rgba(255, 255, 255, .045);
-    --code-bg: #0a0d12;
+    --code-bg: #0a0d12; --code-text: #e6eaf0; --code-comment: #7f8a9c; --code-line: transparent;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 34px rgba(0, 0, 0, .35);
+    --nav-bg: rgba(13, 16, 21, .78); --nav-line: rgba(255, 255, 255, .07); --nav-text: #eef1f6; --nav-muted: #a6afbd;
+    --nav-strong: #fff; --nav-hover: rgba(255, 255, 255, .08); --nav-pressed: rgba(255, 255, 255, .12); --nav-btn-line: rgba(255, 255, 255, .16);
+    --hero-bg: #0f1217; --hero-text: #eef1f6; --hero-title: #fff; --hero-muted: #a6afbd; --hero-accent: #f2a11f; --hero-eyebrow: #f2a11f;
+    --hero-dot: rgba(255, 255, 255, .07); --hero-glow: rgba(242, 161, 31, .07); --hero-line: rgba(255, 255, 255, .22); --hero-hover: rgba(255, 255, 255, .08);
+    --frame-bg: #0f1217; --frame-cap: #a6afbd;
+    --footer-bg: #0f1217; --footer-text: #eef1f6; --footer-muted: #a6afbd; --footer-small: #7f8899; --footer-line: transparent;
     color-scheme: dark;
   }
 }
@@ -42,8 +55,14 @@
   --text: #e8ecf2; --muted: #9aa3b1; --line: #252c37; --line-2: #313a47;
   --accent-ink: #f5b54a; --accent-soft: rgba(242, 161, 31, .13);
   --plate: #10141a; --grid: rgba(255, 255, 255, .045);
-  --code-bg: #0a0d12;
+  --code-bg: #0a0d12; --code-text: #e6eaf0; --code-comment: #7f8a9c; --code-line: transparent;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 34px rgba(0, 0, 0, .35);
+  --nav-bg: rgba(13, 16, 21, .78); --nav-line: rgba(255, 255, 255, .07); --nav-text: #eef1f6; --nav-muted: #a6afbd;
+  --nav-strong: #fff; --nav-hover: rgba(255, 255, 255, .08); --nav-pressed: rgba(255, 255, 255, .12); --nav-btn-line: rgba(255, 255, 255, .16);
+  --hero-bg: #0f1217; --hero-text: #eef1f6; --hero-title: #fff; --hero-muted: #a6afbd; --hero-accent: #f2a11f; --hero-eyebrow: #f2a11f;
+  --hero-dot: rgba(255, 255, 255, .07); --hero-glow: rgba(242, 161, 31, .07); --hero-line: rgba(255, 255, 255, .22); --hero-hover: rgba(255, 255, 255, .08);
+  --frame-bg: #0f1217; --frame-cap: #a6afbd;
+  --footer-bg: #0f1217; --footer-text: #eef1f6; --footer-muted: #a6afbd; --footer-small: #7f8899; --footer-line: transparent;
   color-scheme: dark;
 }
 [data-lang="de"] [lang="en"], [data-lang="en"] [lang="de"] { display: none !important; }
@@ -70,19 +89,19 @@ section + section { border-top: 1px solid var(--line); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Navigation */
-.nav { position: sticky; top: 0; z-index: 20; background: rgba(13, 16, 21, .78); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid rgba(255, 255, 255, .07); color: var(--hero-text); }
+.nav { position: sticky; top: 0; z-index: 20; background: var(--nav-bg); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--nav-line); color: var(--nav-text); }
 .nav .wrap { display: flex; align-items: center; gap: 18px; height: 62px; }
 .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 700; font-family: var(--font-display); font-size: 1.05rem; letter-spacing: -.01em; white-space: nowrap; }
 .brand img { width: 30px; height: 30px; border-radius: 8px; }
 .nav-links { display: flex; gap: 4px; margin-left: 8px; }
-.nav-links a { color: var(--hero-muted); text-decoration: none; font-size: .93rem; padding: 7px 11px; border-radius: 9px; }
-.nav-links a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+.nav-links a { color: var(--nav-muted); text-decoration: none; font-size: .93rem; padding: 7px 11px; border-radius: 9px; }
+.nav-links a:hover { color: var(--nav-strong); background: var(--nav-hover); }
 .nav-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.lang { display: inline-flex; border: 1px solid rgba(255, 255, 255, .16); border-radius: 10px; overflow: hidden; }
-.lang button { appearance: none; border: 0; background: transparent; color: var(--hero-muted); font: 600 .8rem/1 var(--font); padding: 8px 10px; cursor: pointer; letter-spacing: .04em; }
-.lang button[aria-pressed="true"] { background: rgba(255, 255, 255, .12); color: #fff; }
-.icon-btn { appearance: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: transparent; color: var(--hero-text); cursor: pointer; text-decoration: none; }
-.icon-btn:hover, .lang button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.lang { display: inline-flex; border: 1px solid var(--nav-btn-line); border-radius: 10px; overflow: hidden; }
+.lang button { appearance: none; border: 0; background: transparent; color: var(--nav-muted); font: 600 .8rem/1 var(--font); padding: 8px 10px; cursor: pointer; letter-spacing: .04em; }
+.lang button[aria-pressed="true"] { background: var(--nav-pressed); color: var(--nav-strong); }
+.icon-btn { appearance: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--nav-btn-line); background: transparent; color: var(--nav-text); cursor: pointer; text-decoration: none; }
+.icon-btn:hover, .lang button:hover { background: var(--nav-hover); color: var(--nav-strong); }
 .icon-btn svg { width: 18px; height: 18px; }
 .theme-sun { display: none; }
 :root[data-theme="dark"] .theme-sun { display: block; } :root[data-theme="dark"] .theme-moon { display: none; }
@@ -92,13 +111,13 @@ section + section { border-top: 1px solid var(--line); }
 /* ---------- Hero */
 .hero { position: relative; background: var(--hero-bg); color: var(--hero-text); padding-block: clamp(40px, 6vw, 72px) clamp(56px, 7vw, 88px); overflow: hidden; isolation: isolate; border-top: 0; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(40% 60% at 8% 30%, rgba(242, 161, 31, .07), transparent 70%),
-              radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .07) 1px, transparent 0) 0 0 / 22px 22px; }
+  background: radial-gradient(40% 60% at 8% 30%, var(--hero-glow), transparent 70%),
+              radial-gradient(circle at 1px 1px, var(--hero-dot) 1px, transparent 0) 0 0 / 22px 22px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
-.hero .eyebrow { color: var(--accent); }
+.hero .eyebrow { color: var(--hero-eyebrow); }
 .hero h1 { font-size: clamp(2.7rem, 6.2vw, 4.6rem); font-weight: 750; letter-spacing: -.03em; }
-.hero h1 span.accent { color: var(--accent); }
-.tagline { font-size: clamp(1.25rem, 2.2vw, 1.55rem); font-weight: 600; margin-top: 14px; color: #fff; font-family: var(--font-display); letter-spacing: -.01em; }
+.hero h1 span.accent { color: var(--hero-accent); }
+.tagline { font-size: clamp(1.25rem, 2.2vw, 1.55rem); font-weight: 600; margin-top: 14px; color: var(--hero-title); font-family: var(--font-display); letter-spacing: -.01em; }
 .hero p.sub { color: var(--hero-muted); font-size: 1.08rem; margin-top: 16px; max-width: 46ch; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; font-weight: 650; font-size: 1rem; text-decoration: none; transition: transform .15s ease, background .15s ease; }
@@ -106,12 +125,13 @@ section + section { border-top: 1px solid var(--line); }
 .btn:hover { transform: translateY(-1px); }
 .btn-primary { background: var(--accent); color: #1b1200; box-shadow: 0 8px 26px rgba(242, 161, 31, .28); }
 .btn-primary:hover { background: #ffb43d; }
-.btn-ghost { color: #fff; border: 1px solid rgba(255, 255, 255, .22); }
-.btn-ghost:hover { background: rgba(255, 255, 255, .08); }
+.btn-ghost { color: var(--hero-title); border: 1px solid var(--hero-line); }
+.btn-ghost:hover { background: var(--hero-hover); }
 .meta { margin-top: 18px; color: var(--hero-muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .meta > span { display: inline-flex; align-items: center; gap: 6px; }
 .meta > span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .hero-art { margin: 0; position: relative; }
+picture { display: block; }
 /* Das Bild bringt seinen Lichtschein mit und läuft an allen Rändern in die Grundfarbe des Bands aus; die Maske blendet das Punktraster weich ein */
 .hero-art img { width: 100%;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in;
@@ -149,9 +169,9 @@ section + section { border-top: 1px solid var(--line); }
 .ticks { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; }
 .ticks li { position: relative; padding-left: 30px; }
 .ticks li::before { content: ""; position: absolute; left: 0; top: .42em; width: 18px; height: 10px; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg) scale(.75); transform-origin: 30% 60%; }
-.dark-frame { background: #0f1217; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin: 0; }
-.dark-frame figcaption, .fig-cap { font-size: .86rem; color: var(--muted); margin-top: 10px; }
-.dark-frame figcaption { color: #a6afbd; padding: 0 18px 14px; margin: 0; text-align: center; }
+.art-frame { background: var(--frame-bg); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin: 0; }
+.art-frame figcaption, .fig-cap { font-size: .86rem; color: var(--muted); margin-top: 10px; }
+.art-frame figcaption { color: var(--frame-cap); padding: 0 18px 14px; margin: 0; text-align: center; }
 .vase-frame img { width: 100%; max-height: 640px; object-fit: contain; }
 @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } .split.rev > :first-child { order: 0; } }
 
@@ -222,8 +242,8 @@ section + section { border-top: 1px solid var(--line); }
 .code-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
 .code-card { padding: 22px 24px; }
 .code-card p { color: var(--muted); font-size: .95rem; margin-top: 6px; }
-pre { margin: 14px 0 0; background: var(--code-bg); color: var(--code-text); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: .9rem/1.55 var(--mono); }
-pre .c { color: #7f8a9c; }
+pre { margin: 14px 0 0; background: var(--code-bg); color: var(--code-text); border: 1px solid var(--code-line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: .9rem/1.55 var(--mono); }
+pre .c { color: var(--code-comment); }
 @media (max-width: 900px) { .code-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Hinweise */
@@ -236,12 +256,12 @@ pre .c { color: #7f8a9c; }
 .faq details > div { padding: 0 0 18px; color: var(--muted); }
 
 /* ---------- Fuß */
-footer { background: var(--hero-bg); color: var(--hero-muted); padding-block: 44px; font-size: .92rem; }
+footer { background: var(--footer-bg); color: var(--footer-muted); border-top: 1px solid var(--footer-line); padding-block: 44px; font-size: .92rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: center; }
-footer a { color: var(--hero-text); }
-footer .brand { color: var(--hero-text); }
+footer a { color: var(--footer-text); }
+footer .brand { color: var(--footer-text); }
 footer .links { display: flex; gap: 18px; flex-wrap: wrap; }
-footer small { flex-basis: 100%; color: #7f8899; }
+footer small { flex-basis: 100%; color: var(--footer-small); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 </style>
 </head>
@@ -281,8 +301,8 @@ footer small { flex-basis: 100%; color: #7f8899; }
       <div class="eyebrow"><span lang="de">Slicer für den Vasenmodus · Windows</span><span lang="en">Vase-mode slicer · Windows</span></div>
       <h1>Seamless <span class="accent">Slicer</span></h1>
       <p class="tagline"><span lang="de">Ein Pfad. Keine Naht. Innen ein Fachwerk.</span><span lang="en">One path. No seam. A lattice inside.</span></p>
-      <p class="sub" lang="de">Seamless Slicer druckt im Vasenmodus – als eine einzige, durchgehende Spirale – und baut Kreuzrippen in genau diesen Pfad ein. Von Schicht zu Schicht wandern sie schräg weiter und bilden innen ein Rautenfachwerk: leicht wie eine Vase, steif wie ein Bauteil.</p>
-      <p class="sub" lang="en">Seamless Slicer prints in vase mode – as one single, continuous spiral – and builds cross ribs into that very path. Layer by layer they move on diagonally and form a diamond lattice inside: as light as a vase, as stiff as a structural part.</p>
+      <p class="sub" lang="de">Seamless Slicer druckt im Vasenmodus – als eine einzige, durchgehende Spirale – und baut Kreuzrippen in genau diesen Pfad ein. Von Schicht zu Schicht wandern sie schräg weiter und bilden innen ein Rautenfachwerk: leicht wie eine Feder, steif wie das massive Bauteil.</p>
+      <p class="sub" lang="en">Seamless Slicer prints in vase mode – as one single, continuous spiral – and builds cross ribs into that very path. Layer by layer they move on diagonally and form a diamond lattice inside: light as a feather, stiff as the solid part.</p>
       <div class="cta">
         <a class="btn btn-primary" data-gh="releases" href="#loslegen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
@@ -301,9 +321,12 @@ footer small { flex-basis: 100%; color: #7f8899; }
       </div>
     </div>
     <figure class="hero-art">
-      <img src="img/hero.jpg" width="1600" height="1040" fetchpriority="high"
-           alt="3D-Ansicht der Druckbahnen eines Flügelprofils: Die Haut ist zur Hälfte aufgeschnitten, innen liegt ein Rautenfachwerk aus Rippen mit zwei Kanälen für Holmrohre."
-           data-alt-en="3D view of the toolpaths of an airfoil: half of the skin is cut open, inside is a diamond lattice of ribs with two channels for spar tubes.">
+      <picture class="themed">
+        <source media="(prefers-color-scheme: dark)" srcset="img/hero.jpg">
+        <img src="img/hero-light.jpg" width="1600" height="1040" fetchpriority="high"
+             alt="3D-Ansicht der Druckbahnen eines Flügelprofils: Die Haut ist zur Hälfte aufgeschnitten, innen liegt ein Rautenfachwerk aus Rippen mit zwei Kanälen für Holmrohre."
+             data-alt-en="3D view of the toolpaths of an airfoil: half of the skin is cut open, inside is a diamond lattice of ribs with two channels for spar tubes.">
+      </picture>
       <figcaption><span lang="de">Echte Druckbahnen aus dem Slicer: Profil mit zwei Holmrohr-Löchern, Haut aufgeschnitten</span><span lang="en">Real toolpaths from the slicer: airfoil with two spar-tube holes, skin cut open</span></figcaption>
     </figure>
   </div>
@@ -332,11 +355,13 @@ footer small { flex-basis: 100%; color: #7f8899; }
     <div class="steps">
       <article class="card step">
         <div class="art plate" aria-hidden="true">
+          <!-- Schraubenlinie x = 120 − 70·cos φ, y = 125 − 18·φ/2π + 14·sin φ (je Viertelrunde eine Bézierkurve): vorne kräftig, hinten blass -->
           <svg viewBox="0 0 240 150" fill="none" stroke-linecap="round">
-            <ellipse cx="120" cy="134" rx="74" ry="17" stroke="var(--brim)" stroke-opacity=".5" stroke-width="3"/>
-            <path d="M190 118.5A70 16 0 0 0 50 109M190 99.5A70 16 0 0 0 50 90M190 80.5A70 16 0 0 0 50 71M190 61.5A70 16 0 0 0 50 52M190 42.5A70 16 0 0 0 50 33M190 23.5A70 16 0 0 0 50 14" stroke="var(--wall)" stroke-opacity=".3" stroke-width="3.5"/>
-            <path d="M50 128A70 16 0 0 0 190 118.5M50 109A70 16 0 0 0 190 99.5M50 90A70 16 0 0 0 190 80.5M50 71A70 16 0 0 0 190 61.5M50 52A70 16 0 0 0 190 42.5M50 33A70 16 0 0 0 190 23.5" stroke="var(--wall)" stroke-width="3.5"/>
-            <circle cx="50" cy="14" r="5" fill="var(--text)"/>
+            <path d="M44 127A76 15.2 0 0 1 196 127" stroke="var(--brim)" stroke-opacity=".25" stroke-width="3"/>
+            <path d="M190 116C190 106.8 158.7 99 120 97.5C81.3 96 50 100.8 50 107M190 98C190 88.8 158.7 81 120 79.5C81.3 78 50 82.8 50 89M190 80C190 70.8 158.7 63 120 61.5C81.3 60 50 64.8 50 71M190 62C190 52.8 158.7 45 120 43.5C81.3 42 50 46.8 50 53M190 44C190 34.8 158.7 27 120 25.5C81.3 24 50 28.8 50 35M190 26C190 16.8 158.7 9 120 7.5C81.3 6 50 10.8 50 17" stroke="var(--wall)" stroke-opacity=".3" stroke-width="3.5"/>
+            <path d="M44 127A76 15.2 0 0 0 196 127" stroke="var(--brim)" stroke-opacity=".55" stroke-width="3"/>
+            <path d="M50 125C50 131.2 81.3 136 120 134.5C158.7 133 190 125.2 190 116M50 107C50 113.2 81.3 118 120 116.5C158.7 115 190 107.2 190 98M50 89C50 95.2 81.3 100 120 98.5C158.7 97 190 89.2 190 80M50 71C50 77.2 81.3 82 120 80.5C158.7 79 190 71.2 190 62M50 53C50 59.2 81.3 64 120 62.5C158.7 61 190 53.2 190 44M50 35C50 41.2 81.3 46 120 44.5C158.7 43 190 35.2 190 26M50 17C50 23.2 81.3 28 120 26.5" stroke="var(--wall)" stroke-width="3.5"/>
+            <circle cx="120" cy="26.5" r="5" fill="var(--text)"/>
           </svg>
         </div>
         <h3><span lang="de">Eine Spirale</span><span lang="en">One spiral</span></h3>
@@ -372,10 +397,13 @@ footer small { flex-basis: 100%; color: #7f8899; }
     </div>
 
     <div class="split">
-      <figure class="dark-frame vase-frame">
-        <img src="img/vase.jpg" width="900" height="1050" loading="lazy"
-             alt="Vase mit aufgeschnittener Wand: Zwischen Außen- und Innenwand liegen die Rippen, außen zeichnet sich das Rautenmuster ab."
-             data-alt-en="Vase with its wall cut open: the ribs sit between outer and inner wall, the diamond pattern shows on the outside.">
+      <figure class="art-frame vase-frame">
+        <picture class="themed">
+          <source media="(prefers-color-scheme: dark)" srcset="img/vase.jpg">
+          <img src="img/vase-light.jpg" width="900" height="1050" loading="lazy"
+               alt="Vase mit aufgeschnittener Wand: Zwischen Außen- und Innenwand liegen die Rippen, außen zeichnet sich das Rautenmuster ab."
+               data-alt-en="Vase with its wall cut open: the ribs sit between outer and inner wall, the diamond pattern shows on the outside.">
+        </picture>
         <figcaption><span lang="de">Wellenvase im Normalmodus, Wand aufgeschnitten</span><span lang="en">Wavy vase in normal mode, wall cut open</span></figcaption>
       </figure>
       <div>
@@ -651,11 +679,24 @@ build.cmd</pre></div>
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   var storedTheme = sget('ss-theme'); if (storedTheme === 'light' || storedTheme === 'dark') root.dataset.theme = storedTheme;
   function theme() { return root.dataset.theme || (mq && mq.matches ? 'dark' : 'light'); }
+  // Bilder mit heller und dunkler Fassung (<picture class="themed">) und die Farbe der Browserleiste folgen
+  // ohne eigene Wahl dem System, nach Klick auf Hell/Dunkel der gewählten Darstellung.
+  function syncThemed() {
+    var forced = root.dataset.theme;
+    Array.prototype.forEach.call(document.querySelectorAll('picture.themed source'), function (s) {
+      s.media = forced ? (forced === 'dark' ? 'all' : 'not all') : '(prefers-color-scheme: dark)';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) {
+      if (!m.dataset.orig) m.dataset.orig = m.content;
+      m.content = forced ? (forced === 'dark' ? '#0f1217' : '#f6f5f1') : m.dataset.orig;
+    });
+  }
+  syncThemed();
   document.getElementById('theme-btn').addEventListener('click', function () {
     root.dataset.theme = theme() === 'dark' ? 'light' : 'dark'; sset('ss-theme', root.dataset.theme); themeChanged();
   });
   if (mq && mq.addEventListener) mq.addEventListener('change', themeChanged);
-  function themeChanged() { updateShot(); if (viewer) viewer.draw(); }
+  function themeChanged() { syncThemed(); updateShot(); if (viewer) viewer.draw(); }
 
   // ---------------------------------------------------------------- Sprache
   var TITLES = { de: 'Seamless Slicer – Vasenmodus mit Kreuzrippen', en: 'Seamless Slicer – vase mode with cross ribs' };
