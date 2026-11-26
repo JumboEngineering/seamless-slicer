@@ -2,7 +2,7 @@
 <h1 align="center">Seamless Slicer</h1>
 <p align="center"><b>Vasenmodus mit Kreuzrippen</b> – ein Pfad, keine Naht, innen ein Rautenfachwerk.<br>
 <sub>Windows 10/11 · keine Installation · STL &amp; STEP · Deutsch/English</sub></p>
-<p align="center"><a href="../../releases/latest"><b>Download für Windows</b></a> · <a href="https://jumboengineering.github.io/seamless-slicer/">Projektseite</a> · <a href="#benutzen">Anleitung</a> · <a href="#neu-bauen">Selbst bauen</a></p>
+<p align="center"><a href="../../releases/latest"><b>Download für Windows</b></a> · <a href="https://jumboengineering.github.io/seamless-slicer/">Projektseite</a> · <a href="#benutzen">Anleitung</a> · <a href="#neu-bauen">Selbst bauen</a> · <a href="../../issues/new/choose">Idee oder Fehler melden</a></p>
 
 ![Echte Druckbahnen aus dem Slicer: Flügelprofil mit zwei Holmrohr-Löchern, Haut aufgeschnitten – innen ein Rautenfachwerk aus Rippen](docs/img/hero.jpg)
 
@@ -14,7 +14,8 @@ Die Rippen berühren die gegenüberliegende Wand nicht.
 > **English:** Seamless Slicer slices STL/STEP files in vase mode – one continuous spiral, no seam – and builds
 > cross ribs into that same path. Layer by layer the ribs move on diagonally and form a diamond lattice inside,
 > which makes thin walls stiff. Shell mode is made for wings, tails and rudders. The app speaks German and English;
-> the detailed manual below is in German.
+> the detailed manual below is in German. Ideas and bug reports are welcome as [issues](../../issues/new/choose),
+> in German or English.
 
 ## Was es kann
 - **Kreuzrippen im selben Pfad:** Die Düse fährt von der Wand nach innen und daneben zurück (eine Rippe = 2 Züge).
@@ -181,6 +182,11 @@ Die Ausrichtung aus dem CAD bleibt erhalten.
 ## Neu bauen
 `build.cmd` ausführen (bindet `app.ico` als Programmsymbol ein; das Symbol erzeugt `tools\MakeIcon.cs`). Benötigt nur den C#-Compiler, der in Windows (.NET Framework 4.x) enthalten ist.
 Quellcode liegt in `src\`.
+
+## Ideen und Fehler melden
+Vorschläge für neue Funktionen und Fehlerberichte gern als [Issue](../../issues/new/choose), auf Deutsch oder Englisch.
+Für beides gibt es ein kurzes Formular. Bei Fehlern helfen ein Screenshot, der Inhalt von `SeamlessSlicer.ini` und am
+besten das Modell (als .zip). Wer selbst etwas einbauen möchte, kann einen Pull Request schicken.
 
 ## Lizenz
 MIT – siehe [LICENSE](LICENSE). © 2026 Jumbo

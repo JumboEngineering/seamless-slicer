@@ -1,0 +1,27 @@
+name: Feature-Vorschlag / Feature request
+description: Idee für eine neue Funktion oder Verbesserung / Suggest a new feature or an improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deine Idee! Schreib gern auf Deutsch oder Englisch.
+
+        *Thanks for your idea! German or English are both fine.*
+  - type: textarea
+    id: idea
+    attributes:
+      label: Deine Idee / Your idea
+      description: Was soll der Slicer können oder anders machen? / What should the slicer do, or do differently?
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Wofür brauchst du das? / What would you use it for?
+      description: Welches Teil möchtest du drucken, und was klappt damit heute noch nicht? / Which part do you want to print, and what does not work yet?
+  - type: textarea
+    id: media
+    attributes:
+      label: Bilder, Skizzen, Modelle / Images, sketches, models
+      description: Bilder hier hineinziehen. Modelle (STL/STEP) bitte als .zip anhängen. / Drag images in here. Please attach models (STL/STEP) as .zip.

@@ -615,6 +615,11 @@ build.cmd</pre></div>
         <div><p lang="de">Nein, es ist ein Windows-Programm (64 Bit, WinForms, .NET Framework 4.8 – unter Windows 10 und 11 schon vorhanden).</p>
         <p lang="en">No, it is a Windows program (64-bit, WinForms, .NET Framework 4.8 – already present on Windows 10 and 11).</p></div>
       </details>
+      <details>
+        <summary><span lang="de">Idee oder Fehler gefunden?</span><span lang="en">Got an idea or found a bug?</span></summary>
+        <div><p lang="de">Gern als <a data-gh="issues" href="#loslegen">Issue auf GitHub</a>, auf Deutsch oder Englisch. Es gibt je ein kurzes Formular für Vorschläge und für Fehler. Bei Fehlern helfen ein Screenshot, der Inhalt von <code>SeamlessSlicer.ini</code> und am besten das Modell.</p>
+        <p lang="en">Please open an <a data-gh="issues" href="#loslegen">issue on GitHub</a>, in German or English. There is a short form for ideas and one for bugs. For bugs, a screenshot, the contents of <code>SeamlessSlicer.ini</code> and ideally the model help a lot.</p></div>
+      </details>
     </div>
   </div>
 </section>
@@ -627,6 +632,7 @@ build.cmd</pre></div>
       <a data-gh="repo" href="#loslegen">GitHub</a>
       <a data-gh="releases" href="#loslegen">Releases</a>
       <a data-gh="readme" href="#loslegen"><span lang="de">Anleitung (README)</span><span lang="en">Manual (README, German)</span></a>
+      <a data-gh="issues" href="#loslegen"><span lang="de">Idee oder Fehler melden</span><span lang="en">Ideas &amp; bug reports</span></a>
     </div>
     <span>C# · .NET Framework 4.8 · WinForms · OpenGL</span>
     <span><a data-gh="license" href="#loslegen"><span lang="de">MIT-Lizenz</span><span lang="en">MIT License</span></a> · © 2026 Jumbo</span>
@@ -673,7 +679,7 @@ build.cmd</pre></div>
       slug = owner + '/' + (first && !/\.html?$/i.test(first) ? first : owner + '.github.io');
     }
     if (!slug) return;
-    var base = 'https://github.com/' + slug, target = { repo: base, releases: base + '/releases/latest', readme: base + '#readme', license: base + '/blob/HEAD/LICENSE' };
+    var base = 'https://github.com/' + slug, target = { repo: base, releases: base + '/releases/latest', readme: base + '#readme', license: base + '/blob/HEAD/LICENSE', issues: base + '/issues/new/choose' };
     Array.prototype.forEach.call(document.querySelectorAll('[data-gh]'), function (a) { a.href = target[a.dataset.gh] || base; });
   })();
 

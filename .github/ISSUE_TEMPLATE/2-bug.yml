@@ -1,0 +1,41 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht oder der Druck sieht falsch aus / Something does not work or the print looks wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Je genauer die Angaben, desto schneller ist der Fehler gefunden. Schreib gern auf Deutsch oder Englisch. Manches ist eine bekannte Grenze des Vasenmodus, siehe [Grenzen und Tipps](https://jumboengineering.github.io/seamless-slicer/#hinweise).
+
+        *Thanks for reporting! The more details, the faster the bug is found. German or English are both fine. Some things are known limits of vase mode, see [limits and tips](https://jumboengineering.github.io/seamless-slicer/#hinweise).*
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Was hast du gemacht, was hast du erwartet, und was ist stattdessen passiert? / What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: So lässt es sich nachstellen / Steps to reproduce
+      placeholder: |
+        1. Modell laden / Load model …
+        2. Einstellung ändern / Change setting …
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: Version und Windows / Version and Windows
+      placeholder: v1.0, Windows 11
+  - type: textarea
+    id: settings
+    attributes:
+      label: Einstellungen / Settings
+      description: Inhalt von SeamlessSlicer.ini hier einfügen. Die Datei liegt neben der .exe und entsteht beim Schließen des Programms. / Paste the contents of SeamlessSlicer.ini here. It sits next to the .exe and is written when the app closes.
+      render: ini
+  - type: textarea
+    id: media
+    attributes:
+      label: Bilder, Modell, G-Code / Images, model, G-code
+      description: Screenshots oder Fotos vom Druck hier hineinziehen. Modell (STL/STEP) und G-Code bitte als .zip anhängen. / Drag screenshots or photos of the print in here. Please attach the model (STL/STEP) and G-code as .zip.

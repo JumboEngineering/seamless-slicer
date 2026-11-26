@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Anleitung / Manual
+    url: https://github.com/JumboEngineering/seamless-slicer#benutzen
+    about: Bedienung und Einstellungen erklärt (README, Deutsch) / How to use it and what the settings do (README, German)
+  - name: Projektseite / Project page
+    url: https://jumboengineering.github.io/seamless-slicer/
+    about: Bilder, interaktive Schichtansicht, Grenzen und Tipps / Pictures, interactive layer viewer, limits and tips
