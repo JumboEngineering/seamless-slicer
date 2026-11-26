@@ -6,6 +6,14 @@
 # Persönliche Einstellungen (entstehen beim Schließen neben der .exe)
 SeamlessSlicer.ini
 
+# Testmodelle bleiben lokal (die Bilder der Projektseite liegen in docs/img)
+Test Modelle/
+*.stl
+*.step
+*.stp
+*.3mf
+*.obj
+
 # Ausgaben beim Testen
 *.gcode
 *.gcode.txt
