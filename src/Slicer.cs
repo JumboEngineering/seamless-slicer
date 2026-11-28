@@ -78,7 +78,7 @@ namespace SeamlessSlicer
         public double BottomLayers = 3, TopLayers = 0, Brim = 8;
         public double Speed = 60, RibSpeed = 45, InfillSpeed = 60, FirstSpeed = 25, TravelSpeed = 150;
         public double Accel = 1500, MaxFlow = 12, MinLayerTime = 6, Retract = 0.8;
-        public double NozzleT = 205, BedT = 60, Fan = 100, FilDia = 1.75, Density = 1.24;
+        public double NozzleT = 205, BedT = 60, Fan = 100, NozzleDia = 0.4, FilDia = 1.75, Density = 1.24;
         public double BedX = 300, BedY = 300, BedZ = 400, Scale = 100;
         public string StartG =
             "M140 S{BED}\nM104 S{NOZZLE}\nM190 S{BED} ; erst auf Temperatur warten ...\nM109 S{NOZZLE}\nG28 ; ... dann Referenzfahrt und Proben\nM420 S1 ; gespeichertes Bett-Mesh laden\nG1 Z5 F3000\nG92 E0\n" +
@@ -971,6 +971,8 @@ namespace SeamlessSlicer
             if (noRib > 0) res.Warn("{0} Spiral-Schichten haben keine Rippe (Teil dort zu schmal für die Rippentiefe).", noRib);
             if (res.MinX < 0 || res.MinY < 0 || res.MaxX > s.BedX || res.MaxY > s.BedY) res.Warn("Das Teil ragt über das Druckbett hinaus.");
             if (height > s.BedZ) res.Warn("Das Teil ist höher als der Bauraum.");
+            if (s.NozzleDia > 0 && s.LayerH > s.NozzleDia * 0.85 + 1e-6) res.Warn("Schichthöhe ist größer als 85 % des Düsen-Ø.");
+            if (s.NozzleDia > 0 && s.LineW < s.NozzleDia * 0.75 - 1e-6) res.Warn("Wandstärke ist kleiner als 75 % des Düsen-Ø.");
             return res;
         }
 
@@ -5506,10 +5508,10 @@ namespace SeamlessSlicer
             // Extrusion je Bauteil: Wände und Rippen der Spirale, alle flachen Schichten (Boden + Deckel), Brim
             var Ecat = new double[4];
             Func<bool, byte, int> cat = (spiral, k) => k == 3 ? 3 : !spiral ? 2 : (k == 1 || k == 4) ? 1 : 0;
-            Func<string, string> sub = t => t.Replace("{NOZZLE}", F3(s.NozzleT)).Replace("{BED}", F3(s.BedT)).Replace("\r", "");
+            Func<string, string> sub = t => t.Replace("{NOZZLE}", F3(s.NozzleT)).Replace("{NOZZLE_DIA}", F3(s.NozzleDia)).Replace("{BED}", F3(s.BedT)).Replace("\r", "");
 
             sb.Append("; Seamless Slicer - Vasenmodus mit Kreuzrippen\n");
-            sb.Append("; Schicht " + F3(s.LayerH) + " mm, Wand " + F3(w) + " mm, Rippenzug " + F3(s.RibW) + " mm, Rippen " + F3(s.RibDepth) + " mm tief, Abstand " + F3(s.RibSpacing) + " mm, Winkel " + F3(s.RibAngle) + " Grad\n");
+            sb.Append("; Düse " + F3(s.NozzleDia) + " mm, Schicht " + F3(s.LayerH) + " mm, Wand " + F3(w) + " mm, Rippenzug " + F3(s.RibW) + " mm, Rippen " + F3(s.RibDepth) + " mm tief, Abstand " + F3(s.RibSpacing) + " mm, Winkel " + F3(s.RibAngle) + " Grad\n");
             sb.Append("M82 ; absolute Extrusion\n");
             sb.Append(sub(s.StartG)).Append('\n');
             sb.Append("G92 E0\nM106 S0\n");
@@ -5707,7 +5709,8 @@ namespace SeamlessSlicer
             hd.Append(";Layer height: ").Append(F3(s.LayerH)).Append('\n');
             hd.Append(";LAYER_COUNT:").Append(r.Layers.Count).Append('\n');
             hd.Append(";EXTRUDER_TRAIN.0.INITIAL_TEMPERATURE:").Append(F3(s.NozzleT)).Append('\n');
-            hd.Append(";EXTRUDER_TRAIN.0.NOZZLE.DIAMETER:0.4\n");
+            hd.Append(";EXTRUDER_TRAIN.0.NOZZLE.DIAMETER:").Append(F3(s.NozzleDia)).Append('\n');
+            hd.Append("; nozzle_diameter = ").Append(F3(s.NozzleDia)).Append('\n');
             hd.Append(";BUILD_PLATE.INITIAL_TEMPERATURE:").Append(F3(s.BedT)).Append('\n');
             hd.Append(";MINX:").Append(F3(r.MinX)).Append("\n;MINY:").Append(F3(r.MinY)).Append("\n;MINZ:0\n");
             hd.Append(";MAXX:").Append(F3(r.MaxX)).Append("\n;MAXY:").Append(F3(r.MaxY)).Append("\n;MAXZ:").Append(F3(r.Height)).Append('\n');

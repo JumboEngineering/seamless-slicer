@@ -425,10 +425,10 @@ namespace SeamlessSlicer
             Note("Querrippen rechtwinklig zur Mittellinie der Form (für Flügel, Leitwerke, Ruder). Rippenabstand (hier entlang der Mittellinie), Rippenwinkel und „Rippen in der Mitte überlappen“ aus „Kreuzrippen“ gelten auch hier.\n" +
                  "Leichtere Rippen: Die beiden Hälften verbinden sich nur noch an den Kreuzungen (dort weiter überlappend). Danach werden sie kürzer – 100 % bis hinunter zur Mindesttiefe, 50 % halb so weit – und wachsen bis zur nächsten Kreuzung im Wachstumswinkel nach.");
             Cat("Schichten");
-            Def("LayerH", "Schichthöhe", "mm", null, 0.05m, 0.4m, 2, 0.02m, s => s.LayerH, (s, v) => s.LayerH = v);
-            Def("FirstH", "Erste Schicht", "mm", null, 0.1m, 0.5m, 2, 0.01m, s => s.FirstH, (s, v) => s.FirstH = v);
-            Def("WallW", "Wandstärke", "mm", null, 0.3m, 1.2m, 2, 0.05m, s => s.LineW, (s, v) => s.LineW = v);
-            Def("RibW", "Rippe je Zug", "mm", "Breite eines Zuges – eine Rippe besteht aus 2 Zügen", 0.3m, 1.0m, 2, 0.05m, s => s.RibW, (s, v) => s.RibW = v);
+            Def("LayerH", "Schichthöhe", "mm", null, 0.05m, 0.8m, 2, 0.02m, s => s.LayerH, (s, v) => s.LayerH = v);
+            Def("FirstH", "Erste Schicht", "mm", null, 0.05m, 0.8m, 2, 0.01m, s => s.FirstH, (s, v) => s.FirstH = v);
+            Def("WallW", "Wandstärke", "mm", null, 0.15m, 2.0m, 2, 0.05m, s => s.LineW, (s, v) => s.LineW = v);
+            Def("RibW", "Rippe je Zug", "mm", "Breite eines Zuges – eine Rippe besteht aus 2 Zügen", 0.15m, 2.0m, 2, 0.05m, s => s.RibW, (s, v) => s.RibW = v);
             Def("Flow", "Fluss", "%", null, 50, 150, 0, 1, s => s.Flow, (s, v) => s.Flow = v);
             Def("TopLayers", "Deckelschichten", "Schichten", "0 = oben offen", 0, 20, 0, 1, s => s.TopLayers, (s, v) => s.TopLayers = v);
             Def("BottomLayers", "Bodenschichten", "Schichten", "0 = unten offen", 0, 20, 0, 1, s => s.BottomLayers, (s, v) => s.BottomLayers = v);
@@ -447,6 +447,7 @@ namespace SeamlessSlicer
             Def("BedT", "Bett", "°C", null, 0, 120, 0, 5, s => s.BedT, (s, v) => s.BedT = v);
             Def("Fan", "Lüfter ab Schicht 3", "%", null, 0, 100, 0, 5, s => s.Fan, (s, v) => s.Fan = v);
             Cat("Drucker");
+            Def("NozzleDia", "Düsen-Ø", "mm", "Wird in den G-Code-Kopf geschrieben (z. B. für Drucker-Display / Düsenprüfung)", 0.1m, 2.0m, 2, 0.05m, s => s.NozzleDia, (s, v) => s.NozzleDia = v);
             Def("FilDia", "Filament-Ø", "mm", null, 1, 3, 2, 0.01m, s => s.FilDia, (s, v) => s.FilDia = v);
             Def("Density", "Materialdichte", "g/cm³", "PLA 1,24", 0.5m, 3m, 2, 0.01m, s => s.Density, (s, v) => s.Density = v);
             Def("BedX", "Bett X", "mm", null, 50, 1000, 0, 10, s => s.BedX, (s, v) => s.BedX = v);

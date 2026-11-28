@@ -87,6 +87,8 @@ namespace SeamlessSlicer
             { "Bett", "Bed" },
             { "Lüfter ab Schicht 3", "Fan from layer 3" },
             { "Drucker", "Printer" },
+            { "Düsen-Ø", "Nozzle Ø" },
+            { "Wird in den G-Code-Kopf geschrieben (z. B. für Drucker-Display / Düsenprüfung)", "Written to the G-code header (e.g. for printer display / nozzle check)" },
             { "Filament-Ø", "Filament Ø" },
             { "Materialdichte", "Material density" },
             { "PLA 1,24", "PLA 1.24" },
@@ -157,6 +159,8 @@ namespace SeamlessSlicer
             { "{0} Spiral-Schichten haben keine Rippe (Teil dort zu schmal für die Rippentiefe).", "{0} spiral layers have no rib (the part is too narrow there for the rib depth)." },
             { "Das Teil ragt über das Druckbett hinaus.", "The part extends beyond the print bed." },
             { "Das Teil ist höher als der Bauraum.", "The part is taller than the build volume." },
+            { "Schichthöhe ist größer als 85 % des Düsen-Ø.", "Layer height is greater than 85% of the nozzle diameter." },
+            { "Wandstärke ist kleiner als 75 % des Düsen-Ø.", "Wall width is smaller than 75% of the nozzle diameter." },
 
             // ---- Fehlermeldungen beim Laden / Auswerfen
             { "Die STL-Datei enthält keine Dreiecke.", "The STL file contains no triangles." },
