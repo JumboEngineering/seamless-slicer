@@ -81,7 +81,8 @@ namespace SeamlessSlicer
                             double f = p[i].F >= 0 ? p[i].F : (total > 0 ? acc / total : 1);
                             z = L.Z0 + f * (L.Z1 - L.Z0);
                         }
-                        double hp = h * Math.Max(0, 1 - p[i].Thin);   // Auslaufrunde: dünner
+                        bool gapThin = p[i].Kind == 2 && !p[i].Fade && p[i].Thin > 0;
+                        double hp = gapThin ? h : h * Math.Max(0, 1 - p[i].Thin);   // Auslaufrunde: dünner in Z; Gap-Fill: volle Schichthöhe
                         // Fahrt ohne Material (Auslaufrunde: hoch auf die Endhöhe, zurück zum Anfang): Strang hier beenden
                         if (i > 0 && p[i].Thin >= 1 && p[i - 1].Thin >= 1) Flush(b, xs, ys, zs, hs, ks, s, color, ref segs);
                         if (xs.Count > 0 && Math.Abs(p[i].X - xs[xs.Count - 1]) < 1e-4 && Math.Abs(p[i].Y - ys[ys.Count - 1]) < 1e-4)

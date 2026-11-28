@@ -4,7 +4,7 @@
 <sub>Windows 10/11 · keine Installation · STL &amp; STEP · Deutsch/English</sub></p>
 <p align="center"><a href="../../releases/latest/download/SeamlessSlicer.exe"><b>Download für Windows</b></a> · <a href="https://jumboengineering.github.io/seamless-slicer/">Projektseite</a> · <a href="#benutzen">Anleitung</a> · <a href="#neu-bauen">Selbst bauen</a> · <a href="../../issues/new/choose">Idee oder Fehler melden</a></p>
 
-![Echte Druckbahnen aus dem Slicer: Flügelprofil mit zwei Holmrohr-Löchern, Haut aufgeschnitten – innen ein Rautenfachwerk aus Rippen](docs/img/hero.jpg)
+![Echte Druckbahnen aus dem Slicer: Flügelprofil mit Holmrohr-Loch und Leichtbau-Rippen, Haut aufgeschnitten – innen ein Rautenfachwerk aus Rippen](docs/img/hero.jpg)
 
 Slict beliebige STL- und STEP-Dateien im Vasenmodus (ein durchgehender Spiralpfad, keine Naht)
 und baut dabei **Kreuzrippen** ein: kurze Stege, die von der Außenwand ein Stück nach innen ragen

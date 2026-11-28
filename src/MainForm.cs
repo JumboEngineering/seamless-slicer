@@ -1071,7 +1071,7 @@ namespace SeamlessSlicer
             if (result == null || result.Layers.Count == 0) { layerLbl.Text = ""; return; }
             var L = result.Layers[layerBar.Value];
             layerLbl.Text = L10n.F("Schicht {0}/{1} · Z {2:0.00} mm · {3}",
-                layerBar.Value, result.Layers.Count - 1, L.Z1, L.Spiral ? L10n.F("{0} Rippen", L.Ribs) : L10n.T(layerBar.Value > result.Layers.Count / 2 ? "Deckel" : "Boden"));
+                layerBar.Value + 1, result.Layers.Count, L.Z1, L.Spiral ? L10n.F("{0} Rippen", L.Ribs) : L10n.T(layerBar.Value > result.Layers.Count / 2 ? "Deckel" : "Boden"));
         }
 
         // ------------------------------------------------------------ Zeichnen
@@ -1083,27 +1083,37 @@ namespace SeamlessSlicer
         void DrawStroke(Graphics g, Stroke st, Func<double, double, PointF> T, float width, int alpha, float ribWidth)
         {
             if (st.Pts.Count < 2) return;
+            Func<int, float> segWidth = idx =>
+            {
+                var a = st.Pts[idx - 1]; var b = st.Pts[idx];
+                if (b.Kind == 1 || b.Kind == 4) return ribWidth;
+                if (b.Kind == 2 && !b.Fade && (a.Thin > 0 || b.Thin > 0))
+                    return Math.Max(1.0f, width * (float)Math.Max(0.25, 1.0 - 0.5 * (a.Thin + b.Thin)));
+                return width;
+            };
             var run = new List<PointF> { T(st.Pts[0].X, st.Pts[0].Y) };
             byte kind = st.Pts[1].Kind;
+            float curW = segWidth(1);
             for (int i = 1; i < st.Pts.Count; i++)
             {
                 var p = st.Pts[i];
                 if (p.Thin >= 1 && st.Pts[i - 1].Thin >= 1)
                 {
                     // Fahrt ohne Material (Auslaufrunde: zurück an den Anfang) nicht zeichnen
-                    Flush(g, run, kind, (kind == 1 || kind == 4) ? ribWidth : width, alpha);
+                    Flush(g, run, kind, curW, alpha);
                     run.Clear(); run.Add(T(p.X, p.Y));
-                    if (i + 1 < st.Pts.Count) kind = st.Pts[i + 1].Kind;
+                    if (i + 1 < st.Pts.Count) { kind = st.Pts[i + 1].Kind; curW = segWidth(i + 1); }
                     continue;
                 }
-                if (p.Kind != kind)
+                float sw = segWidth(i);
+                if (p.Kind != kind || Math.Abs(sw - curW) > 0.25f)
                 {
-                    Flush(g, run, kind, (kind == 1 || kind == 4) ? ribWidth : width, alpha);
-                    var last = run[run.Count - 1]; run.Clear(); run.Add(last); kind = p.Kind;
+                    Flush(g, run, kind, curW, alpha);
+                    var last = run[run.Count - 1]; run.Clear(); run.Add(last); kind = p.Kind; curW = sw;
                 }
                 run.Add(T(p.X, p.Y));
             }
-            Flush(g, run, kind, (kind == 1 || kind == 4) ? ribWidth : width, alpha);
+            Flush(g, run, kind, curW, alpha);
         }
 
         static void Flush(Graphics g, List<PointF> run, byte kind, float width, int alpha)
