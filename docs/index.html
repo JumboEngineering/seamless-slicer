@@ -255,6 +255,21 @@ pre .c { color: var(--code-comment); }
 .faq details[open] summary::after { transform: rotate(-135deg); }
 .faq details > div { padding: 0 0 18px; color: var(--muted); }
 
+/* ---------- Video */
+.video-card { margin-top: 40px; overflow: hidden; max-width: 920px; }
+.video-stage { position: relative; aspect-ratio: 16 / 9; background: #0f1217; overflow: hidden; }
+.video-poster { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #0f1217; cursor: pointer; text-decoration: none; color: inherit; }
+.video-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease, filter .25s ease; }
+.video-poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 13, 18, .06) 0%, rgba(10, 13, 18, .38) 100%); }
+.video-poster:hover img, .video-poster:focus-visible img { transform: scale(1.02); filter: brightness(.92); }
+.video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: #1b1200; display: grid; place-items: center; box-shadow: 0 12px 34px rgba(0, 0, 0, .45), 0 0 0 6px rgba(242, 161, 31, .26); transition: transform .18s ease, background .18s ease; }
+.video-play svg { width: 30px; height: 30px; margin-left: 3px; }
+.video-poster:hover .video-play, .video-poster:focus-visible .video-play { transform: translate(-50%, -50%) scale(1.06); background: #ffb43d; }
+.video-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.video-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 16px 22px; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
+.video-bar a { font-weight: 600; white-space: nowrap; }
+@media (max-width: 600px) { .video-play { width: 62px; height: 62px; } .video-play svg { width: 24px; height: 24px; } .video-bar { padding: 14px 16px; } }
+
 /* ---------- Fuß */
 footer { background: var(--footer-bg); color: var(--footer-muted); border-top: 1px solid var(--footer-line); padding-block: 44px; font-size: .92rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: center; }
@@ -275,6 +290,7 @@ footer small { flex-basis: 100%; color: var(--footer-small); }
       <a href="#schale"><span lang="de">Schalenmodus</span><span lang="en">Shell mode</span></a>
       <a href="#ausprobieren"><span lang="de">Ausprobieren</span><span lang="en">Try it</span></a>
       <a href="#galerie"><span lang="de">Galerie</span><span lang="en">Gallery</span></a>
+      <a href="#video">Video</a>
       <a href="#loslegen"><span lang="de">Loslegen</span><span lang="en">Get started</span></a>
     </nav>
     <div class="nav-tools">
@@ -306,6 +322,10 @@ footer small { flex-basis: 100%; color: var(--footer-small); }
         <a class="btn btn-primary" data-gh="download" href="#loslegen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
           <span lang="de">Für Windows herunterladen</span><span lang="en">Download for Windows</span>
+        </a>
+        <a class="btn btn-ghost" href="#video">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+          <span lang="de">Erklärvideo ansehen</span><span lang="en">Watch video</span>
         </a>
         <a class="btn btn-ghost" data-gh="repo" href="#loslegen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
@@ -581,6 +601,34 @@ footer small { flex-basis: 100%; color: var(--footer-small); }
   </div>
 </section>
 
+<!-- ================================================================ VIDEO -->
+<section id="video">
+  <div class="wrap">
+    <div class="eyebrow"><span lang="de">Erklärvideo</span><span lang="en">Walkthrough video</span></div>
+    <h2><span lang="de">Alles Schritt für Schritt erklärt</span><span lang="en">Everything explained step by step</span></h2>
+    <p class="lead" lang="de">Im Video zeige ich, wie Seamless Slicer funktioniert – von der Grundidee über die wichtigsten Einstellungen und den Schalenmodus bis zum fertigen G-Code.</p>
+    <p class="lead" lang="en">In this video (in German) I walk through how Seamless Slicer works – from the core idea and key settings to shell mode and the finished G-code.</p>
+    <div class="card video-card">
+      <div class="video-stage">
+        <a class="video-poster" href="https://youtu.be/piEceia6zQc" target="_blank" rel="noopener noreferrer" data-yt="piEceia6zQc">
+          <span class="sr"><span lang="de">Erklärvideo abspielen (lädt YouTube)</span><span lang="en">Play walkthrough video (loads YouTube)</span></span>
+          <img src="img/video-thumb.jpg" width="1280" height="720" loading="lazy"
+               alt="Vorschaubild des Erklärvideos auf YouTube: Eigener Slicer – Vasenmodus + Fachwerk"
+               data-alt-en="Thumbnail of the walkthrough video on YouTube: Eigener Slicer – vase mode + lattice">
+          <span class="video-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+          </span>
+        </a>
+      </div>
+      <div class="video-bar">
+        <span lang="de">Erst beim Klick auf Abspielen wird der Player von YouTube (<code>youtube-nocookie.com</code>) geladen.</span>
+        <span lang="en">The YouTube player (<code>youtube-nocookie.com</code>) is only loaded once you click play.</span>
+        <a href="https://youtu.be/piEceia6zQc" target="_blank" rel="noopener noreferrer"><span lang="de">Auf YouTube ansehen ↗</span><span lang="en">Watch on YouTube ↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================================================================ LOSLEGEN -->
 <section id="loslegen">
   <div class="wrap">
@@ -659,12 +707,13 @@ build.cmd</pre></div>
       <a data-gh="repo" href="#loslegen">GitHub</a>
       <a data-gh="releases" href="#loslegen">Releases</a>
       <a data-gh="readme" href="#loslegen"><span lang="de">Anleitung (README)</span><span lang="en">Manual (README, German)</span></a>
+      <a href="https://youtu.be/piEceia6zQc" target="_blank" rel="noopener noreferrer"><span lang="de">Erklärvideo (YouTube)</span><span lang="en">Video (YouTube)</span></a>
       <a data-gh="issues" href="#loslegen"><span lang="de">Idee oder Fehler melden</span><span lang="en">Ideas &amp; bug reports</span></a>
       <a href="impressum.html"><span lang="de">Impressum</span><span lang="en">Imprint</span></a>
     </div>
     <span>C# · .NET Framework 4.8 · WinForms · OpenGL</span>
     <span><a data-gh="license" href="#loslegen"><span lang="de">MIT-Lizenz</span><span lang="en">MIT License</span></a> · © 2026 Jumbo</span>
-    <small><span lang="de">Diese Seite lädt keine externen Schriften, Skripte oder Tracker und setzt keine Cookies.</span><span lang="en">This page loads no external fonts, scripts or trackers and sets no cookies.</span></small>
+    <small><span lang="de">Diese Seite lädt beim Aufruf keine externen Schriften, Skripte oder Tracker und setzt keine Cookies (YouTube erst nach Klick auf das Video).</span><span lang="en">This page loads no external fonts, scripts or trackers on visit and sets no cookies (YouTube loads only after clicking the video).</span></small>
   </div>
 </footer>
 
@@ -723,6 +772,21 @@ build.cmd</pre></div>
     var base = 'https://github.com/' + slug, target = { repo: base, releases: base + '/releases/latest', download: base + '/releases/latest/download/SeamlessSlicer.exe',readme: base + '#readme', license: base + '/blob/HEAD/LICENSE', issues: base + '/issues/new/choose' };
     Array.prototype.forEach.call(document.querySelectorAll('[data-gh]'), function (a) { a.href = target[a.dataset.gh] || base; });
   })();
+
+  // ---------------------------------------------------------------- Erklärvideo (2-Klick)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-yt]'), function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(a.dataset.yt) + '?autoplay=1&rel=0';
+      f.title = root.dataset.lang === 'en' ? 'Seamless Slicer – walkthrough video (YouTube)' : 'Seamless Slicer – Erklärvideo (YouTube)';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      a.parentNode.replaceChild(f, a);
+    });
+  });
 
   // ---------------------------------------------------------------- Schichtansicht
   var viewer = null;
