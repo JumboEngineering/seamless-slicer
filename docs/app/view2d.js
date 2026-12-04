@@ -1,4 +1,4 @@
-// 2D Layer View (HTML5 Canvas) – matches MainForm.PaintLayer + interactive zoom/pan
+// 2D Layer View (HTML5 Canvas) – matches MainForm.PaintLayer (fixed auto-fit, no pan/drag)
 
 const KIND_COLOR = {
   0: 'rgba(215, 35, 35, 0.88)',   // Wall
@@ -22,82 +22,38 @@ export class LayerView2D {
     this.W = 1;
     this.H = 1;
     this.sc = 1;
-    this.sc0 = 1;
     this.tx = 0;
     this.ty = 0;
-    this.hasCustomView = false;
 
-    this._drag = null;
     this._bindEvents();
     this.resize();
   }
 
   _bindEvents() {
     const cv = this.cv;
-    cv.addEventListener('wheel', (e) => {
-      if (!this.bounds) return;
-      e.preventDefault();
-      const r = cv.getBoundingClientRect();
-      const mx = e.clientX - r.left;
-      const my = e.clientY - r.top;
-      const factor = Math.pow(1.15, -e.deltaY / 120);
-      this._zoomAt(mx, my, factor);
-      this.draw();
-    }, { passive: false });
-
-    cv.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
-      cv.focus();
-      cv.setPointerCapture(e.pointerId);
-      this._drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty };
-    });
-
-    cv.addEventListener('pointermove', (e) => {
-      if (!this._drag || this._drag.id !== e.pointerId) return;
-      this.tx = this._drag.tx + (e.clientX - this._drag.x);
-      this.ty = this._drag.ty + (e.clientY - this._drag.y);
-      this.hasCustomView = true;
-      this.draw();
-    });
-
-    const endDrag = (e) => {
-      if (this._drag && this._drag.id === e.pointerId) this._drag = null;
-    };
-    cv.addEventListener('pointerup', endDrag);
-    cv.addEventListener('pointercancel', endDrag);
+    // Match desktop MainForm.cs: clicking focuses the 2D view for arrow-key layer stepping; no panning or dragging.
+    cv.addEventListener('pointerdown', () => cv.focus());
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
-    cv.addEventListener('dblclick', () => {
-      this.fit();
-      this.draw();
-    });
   }
 
   resize() {
     const r = this.cv.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
     const dpr = window.devicePixelRatio || 1;
-    const prevW = this.W;
-    const prevH = this.H;
     this.W = Math.max(1, r.width);
     this.H = Math.max(1, r.height);
     this.cv.width = Math.max(1, Math.round(this.W * dpr));
     this.cv.height = Math.max(1, Math.round(this.H * dpr));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (this.bounds) {
-      if (!this.hasCustomView || prevW <= 1 || prevH <= 1) this.fit();
-      else {
-        this.tx += (this.W - prevW) / 2;
-        this.ty += (this.H - prevH) / 2;
-      }
-    }
+    if (this.bounds) this.fit();
     this.draw();
   }
 
-  setContext(bounds, settings, resetView) {
+  setContext(bounds, settings) {
     this.bounds = bounds;
     this.settings = settings;
-    if (resetView || !this.hasCustomView) this.fit();
+    this.fit();
   }
 
   setLayer(layerData) {
@@ -108,7 +64,6 @@ export class LayerView2D {
   clear() {
     this.layer = null;
     this.bounds = null;
-    this.hasCustomView = false;
     this.draw();
   }
 
@@ -123,21 +78,10 @@ export class LayerView2D {
     const w = Math.max(1e-3, maxX - minX);
     const h = Math.max(1e-3, maxY - minY);
     this.sc = Math.min((this.W - 2 * pad) / w, (this.H - 2 * pad) / h);
-    this.sc0 = this.sc;
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     this.tx = this.W / 2 - cx * this.sc;
     this.ty = this.H / 2 + cy * this.sc;
-    this.hasCustomView = false;
-  }
-
-  _zoomAt(mx, my, factor) {
-    const next = Math.max(this.sc0 * 0.15, Math.min(this.sc0 * 60, this.sc * factor));
-    const k = next / this.sc;
-    this.tx = mx - (mx - this.tx) * k;
-    this.ty = my - (my - this.ty) * k;
-    this.sc = next;
-    this.hasCustomView = true;
   }
 
   _tx(x) { return this.tx + x * this.sc; }

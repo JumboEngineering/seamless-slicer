@@ -5,14 +5,14 @@ import {
   WEB_L10N_EN,
   settingsToIni,
   parseIniInto,
-} from './settings-schema.js?v=9';
-import { LayerView2D } from './view2d.js?v=9';
-import { GcodeView3D } from './view3d.js?v=9';
+} from './settings-schema.js?v=10';
+import { LayerView2D } from './view2d.js?v=10';
+import { GcodeView3D } from './view3d.js?v=10';
 import {
   saveBambuTemplateToDb,
   loadBambuTemplateFromDb,
   clearBambuTemplateFromDb,
-} from './bambu-store.js?v=9';
+} from './bambu-store.js?v=10';
 
 const THEMES = {
   light: {
@@ -173,7 +173,7 @@ function callWorker(cmd, payload = {}, transfers = []) {
 }
 
 function initWorker() {
-  worker = new Worker('./app/worker.js?v=3', { type: 'module' });
+  worker = new Worker('./app/worker.js?v=4', { type: 'module' });
   worker.onmessage = (ev) => {
     const msg = ev.data;
     if (msg.type === 'progress') {

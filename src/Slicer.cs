@@ -72,7 +72,7 @@ namespace SeamlessSlicer
         public double InnerRibs = 1;   // 1 = Lochwand hat eigene Rippen/Gegenrippen, 0 = Außenrippen reichen bis zur Lochwand
         public double CornerCross = 1;   // 1 = Rippen in Ecken dürfen über die Winkelhalbierende wachsen und sich berühren
         public double AdaptRibCount = 1; // 1 = bei kleiner werdendem Umfang je 2 Rippen an einer Kreuzung zu einer zusammenlegen
-        public double NearGap = 2;    // Außen- und Lochrippe mit kleinerem Spalt zwischen den Spitzen werden verschweißt (0 = aus)
+        public double NearGap = 0;    // Außen- und Lochrippe mit kleinerem Spalt zwischen den Spitzen werden verschweißt (0 = aus)
         public double ArcRes = 1;      // Kurven der Kontur in Schritten von höchstens so vielen Grad nachbilden (0 = aus)
         public double KissStagger = 1; // 1 = Treffpunkt wechselt je Schicht (Überlappung), 0 = immer auf der Mittellinie // Treffpunkt Außen-/Innenrippe wechselt je Schicht um ± KissShift/2 % des Abstands
         public double BottomLayers = 3, TopLayers = 0, Brim = 8;
