@@ -5,14 +5,14 @@ import {
   WEB_L10N_EN,
   settingsToIni,
   parseIniInto,
-} from './settings-schema.js';
-import { LayerView2D } from './view2d.js';
-import { GcodeView3D } from './view3d.js';
+} from './settings-schema.js?v=9';
+import { LayerView2D } from './view2d.js?v=9';
+import { GcodeView3D } from './view3d.js?v=9';
 import {
   saveBambuTemplateToDb,
   loadBambuTemplateFromDb,
   clearBambuTemplateFromDb,
-} from './bambu-store.js';
+} from './bambu-store.js?v=9';
 
 const THEMES = {
   light: {
@@ -173,7 +173,7 @@ function callWorker(cmd, payload = {}, transfers = []) {
 }
 
 function initWorker() {
-  worker = new Worker('./app/worker.js?v=2', { type: 'module' });
+  worker = new Worker('./app/worker.js?v=3', { type: 'module' });
   worker.onmessage = (ev) => {
     const msg = ev.data;
     if (msg.type === 'progress') {
@@ -735,7 +735,14 @@ async function saveBambu3mf() {
   busy = true;
   updateButtons();
   try {
-    const { thumb512, thumb128 } = await view3d.captureThumbnails();
+    let thumb512 = null, thumb128 = null;
+    if (typeof view3d.captureThumbnails === 'function') {
+      try {
+        ({ thumb512, thumb128 } = await view3d.captureThumbnails());
+      } catch {
+        thumb512 = null; thumb128 = null;
+      }
+    }
     const transfers = [];
     if (thumb512) transfers.push(thumb512);
     if (thumb128) transfers.push(thumb128);
