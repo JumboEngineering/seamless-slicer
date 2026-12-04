@@ -74,6 +74,7 @@ export class LayerView2D {
 
   resize() {
     const r = this.cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
     const dpr = window.devicePixelRatio || 1;
     const prevW = this.W;
     const prevH = this.H;

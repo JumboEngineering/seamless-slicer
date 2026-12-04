@@ -487,9 +487,9 @@ html, body {
   min-height: 0;
   min-width: 0;
 }
-.views-stage.mode-2d { grid-template-columns: 1fr 0px 34px; }
+.views-stage.mode-2d { grid-template-columns: 1fr 34px; }
 .views-stage.mode-2d .pane-3d { display: none; }
-.views-stage.mode-3d { grid-template-columns: 0px 1fr 34px; }
+.views-stage.mode-3d { grid-template-columns: 1fr 34px; }
 .views-stage.mode-3d .pane-2d { display: none; }
 
 .view-pane {

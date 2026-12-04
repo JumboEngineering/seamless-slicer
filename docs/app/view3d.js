@@ -410,6 +410,7 @@ export class GcodeView3D {
 
   resize() {
     const r = this.cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
     const dpr = window.devicePixelRatio || 1;
     this.cv.width = Math.max(1, Math.round(r.width * dpr));
     this.cv.height = Math.max(1, Math.round(r.height * dpr));
