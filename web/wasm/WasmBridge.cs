@@ -14,8 +14,11 @@ namespace SeamlessSlicer.Wasm
     {
         static Mesh currentMesh;
         static SliceResult lastResult;
+        static Settings lastSettings;
+        static GStats lastStats;
         static string lastGcode;
         static GeoBytes lastGeo;
+        static BambuTemplate bambuTemplate;
 
         [JSImport("onProgress", "progress.js")]
         internal static partial void JsOnProgress(int percent);
@@ -258,6 +261,8 @@ namespace SeamlessSlicer.Wasm
                 }
 
                 lastResult = r;
+                lastSettings = s;
+                lastStats = st;
                 lastGcode = g;
                 lastGeo = geo;
 
@@ -360,6 +365,52 @@ namespace SeamlessSlicer.Wasm
         public static string GetGcode()
         {
             return lastGcode ?? "";
+        }
+
+        [JSExport]
+        public static string LoadBambuTemplate(byte[] zipBytes)
+        {
+            try
+            {
+                var tpl = Bambu3mf.ParseTemplate(zipBytes);
+                bambuTemplate = tpl;
+                return WriteJson(w =>
+                {
+                    w.WriteStartObject();
+                    w.WriteBoolean("ok", true);
+                    w.WriteString("printerName", tpl.PrinterName);
+                    w.WriteNumber("plateIndex", tpl.PlateIndex);
+                    w.WriteNumber("bedX", tpl.BedX);
+                    w.WriteNumber("bedY", tpl.BedY);
+                    w.WriteNumber("bedZ", tpl.BedZ);
+                    w.WriteNumber("nozzleDia", tpl.NozzleDia);
+                    w.WriteNumber("filDia", tpl.FilDia);
+                    w.WriteNumber("density", tpl.Density);
+                    w.WriteNumber("nozzleT", tpl.NozzleT);
+                    w.WriteNumber("bedT", tpl.BedT);
+                    w.WriteNumber("templateMaxZ", tpl.TemplateMaxZ);
+                    w.WriteEndObject();
+                });
+            }
+            catch (Exception ex)
+            {
+                return ErrorJson(ex.Message);
+            }
+        }
+
+        [JSExport]
+        public static void ClearBambuTemplate()
+        {
+            bambuTemplate = null;
+        }
+
+        [JSExport]
+        public static byte[] ExportBambu3mf(string modelName, byte[] thumbPng, byte[] thumbSmallPng)
+        {
+            if (bambuTemplate == null || lastResult == null || lastSettings == null || lastResult.Layers.Count == 0)
+                return Array.Empty<byte>();
+            double estPrintS = lastStats != null ? lastStats.PrintS : 0;
+            return Bambu3mf.Build3mf(bambuTemplate, lastResult, lastSettings, estPrintS, modelName, thumbPng, thumbSmallPng);
         }
 
         static void WritePoly(Utf8JsonWriter w, List<V2> poly)

@@ -8,6 +8,11 @@ import {
 } from './settings-schema.js';
 import { LayerView2D } from './view2d.js';
 import { GcodeView3D } from './view3d.js';
+import {
+  saveBambuTemplateToDb,
+  loadBambuTemplateFromDb,
+  clearBambuTemplateFromDb,
+} from './bambu-store.js';
 
 const THEMES = {
   light: {
@@ -50,8 +55,18 @@ const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const fileInput = $('fileInput');
 const iniInput = $('iniInput');
+const bambuInput = $('bambuInput');
 const btnOpen = $('btnOpen');
 const btnSave = $('btnSave');
+const btnSaveBambu = $('btnSaveBambu');
+const btnBambu = $('btnBambu');
+const btnBambuLabel = $('btnBambuLabel');
+const bambuModal = $('bambuModal');
+const bambuStatusBox = $('bambuStatusBox');
+const bambuStatusTitle = $('bambuStatusTitle');
+const bambuStatusMeta = $('bambuStatusMeta');
+const btnBambuChoose = $('btnBambuChoose');
+const btnBambuClear = $('btnBambuClear');
 const sampleSelect = $('sampleSelect');
 const statusEl = $('statusText');
 const progressBar = $('progressBar');
@@ -91,6 +106,7 @@ let sliceTimer = null;
 
 let modelName = '';
 let modelLoaded = false;
+let bambuTpl = null; // { fileName, info }
 let lastSlice = null;
 let lastModelSeq = 0;
 let slicedModelSeq = -1;
@@ -157,7 +173,7 @@ function callWorker(cmd, payload = {}, transfers = []) {
 }
 
 function initWorker() {
-  worker = new Worker('./app/worker.js', { type: 'module' });
+  worker = new Worker('./app/worker.js?v=2', { type: 'module' });
   worker.onmessage = (ev) => {
     const msg = ev.data;
     if (msg.type === 'progress') {
@@ -202,7 +218,28 @@ function renderStatus() {
 function updateButtons() {
   btnOpen.disabled = !engineReady || busy;
   sampleSelect.disabled = !engineReady || busy;
-  btnSave.disabled = !engineReady || busy || !(lastSlice && lastSlice.hasGcode);
+  btnBambu.disabled = !engineReady || busy;
+  const hasG = !!(lastSlice && lastSlice.hasGcode);
+  btnSave.disabled = !engineReady || busy || !hasG;
+  btnSaveBambu.hidden = !bambuTpl;
+  btnSaveBambu.disabled = !engineReady || busy || !hasG || !bambuTpl;
+  btnBambu.classList.toggle('active', !!bambuTpl);
+  if (bambuTpl) {
+    const shortName = bambuTpl.info.printerName.replace(/^Bambu Lab\s+/i, '').replace(/\s*0\.\d+\s*nozzle/i, '').trim() || 'Bambu';
+    btnBambuLabel.textContent = `${shortName} ✓`;
+    btnBambu.title = tf('Bambu-Vorlage aktiv: {0} ({1}×{2}×{3} mm)', bambuTpl.info.printerName, bambuTpl.info.bedX, bambuTpl.info.bedY, bambuTpl.info.bedZ);
+    bambuStatusBox.hidden = false;
+    bambuStatusTitle.textContent = `${t('Aktive Vorlage:')} ${bambuTpl.info.printerName}`;
+    bambuStatusMeta.textContent = `${bambuTpl.fileName} · ${bambuTpl.info.bedX}×${bambuTpl.info.bedY}×${bambuTpl.info.bedZ} mm · Ø ${fmtNum(bambuTpl.info.nozzleDia, 2)} mm · ${bambuTpl.info.nozzleT}/${bambuTpl.info.bedT} °C`;
+    btnBambuClear.hidden = false;
+    btnBambuChoose.textContent = t('Vorlage wechseln…');
+  } else {
+    btnBambuLabel.textContent = t('Bambu .3mf');
+    btnBambu.title = t('Bambu-Drucker-Vorlage (.gcode.3mf)');
+    bambuStatusBox.hidden = true;
+    btnBambuClear.hidden = true;
+    btnBambuChoose.textContent = t('Vorlage auswählen (.gcode.3mf)…');
+  }
   const hasLayers = !!(lastSlice && lastSlice.layerCount > 0);
   layerSlider.disabled = !hasLayers;
   btnPrevLayer.disabled = !hasLayers || currentLayerIdx <= 0;
@@ -465,6 +502,7 @@ function refreshLanguageUI() {
   }
 
   renderStatus();
+  updateButtons();
   updateTotalsUI();
   updateLayerLabelUI();
   view2d.draw();
@@ -637,9 +675,110 @@ async function loadFile(file) {
     applyIniText(txt);
     return;
   }
+  if (lower.endsWith('.3mf')) {
+    await loadBambuTemplateFile(file);
+    return;
+  }
   const buf = await file.arrayBuffer();
   nextModelLayerPct = 0.4;
   await loadModelBuffer(buf, file.name);
+}
+
+async function applyBambuTemplateBuffer(bytes, fileName, persist, applyPrinterSettings) {
+  const sendCopy = bytes.slice(0);
+  const info = await callWorker('loadBambuTemplate', { buffer: sendCopy }, [sendCopy]);
+  bambuTpl = { fileName, info };
+  if (persist) {
+    await saveBambuTemplateToDb(bytes, fileName, info);
+  }
+  if (applyPrinterSettings && settings) {
+    if (info.bedX >= 50) settings.BedX = info.bedX;
+    if (info.bedY >= 50) settings.BedY = info.bedY;
+    if (info.bedZ >= 50) settings.BedZ = info.bedZ;
+    if (info.nozzleDia >= 0.1) settings.NozzleDia = info.nozzleDia;
+    if (info.filDia >= 1.0) settings.FilDia = info.filDia;
+    if (info.density >= 0.2) settings.Density = info.density;
+    if (info.nozzleT >= 140) settings.NozzleT = info.nozzleT;
+    if (info.bedT >= 0 && info.bedT <= 150) settings.BedT = info.bedT;
+    view3d.setBed(settings.BedX, settings.BedY);
+    syncSettingsToUI();
+    savePersistedSettings();
+  }
+  updateButtons();
+  return info;
+}
+
+async function loadBambuTemplateFile(file) {
+  if (!engineReady || busy) return;
+  try {
+    const buf = await file.arrayBuffer();
+    const info = await applyBambuTemplateBuffer(buf, file.name, true, true);
+    bambuModal.classList.remove('open');
+    setStatus('Bambu-Vorlage aktiv: {0} ({1}×{2}×{3} mm)', [info.printerName, info.bedX, info.bedY, info.bedZ], false);
+    if (modelLoaded) requestSlice();
+  } catch (err) {
+    alert(`${t('Bambu-Vorlage konnte nicht geladen werden:')}\n${err.message || err}`);
+  }
+}
+
+async function clearBambuTemplate() {
+  if (!engineReady) return;
+  await callWorker('clearBambuTemplate');
+  await clearBambuTemplateFromDb();
+  bambuTpl = null;
+  updateButtons();
+  setStatus('Bambu-Vorlage entfernt.', [], false);
+}
+
+async function saveBambu3mf() {
+  if (!bambuTpl || !lastSlice || !lastSlice.hasGcode || busy) return;
+  busy = true;
+  updateButtons();
+  try {
+    const { thumb512, thumb128 } = await view3d.captureThumbnails();
+    const transfers = [];
+    if (thumb512) transfers.push(thumb512);
+    if (thumb128) transfers.push(thumb128);
+    const outBuf = await callWorker('exportBambu3mf', {
+      modelName: modelName || 'SeamlessSlicer',
+      thumb512,
+      thumb128,
+    }, transfers);
+    const base = modelName.replace(/\.[^.]+$/, '') || 'model';
+    const filename = `${base}_seamless.gcode.3mf`;
+    const blob = new Blob([outBuf], { type: 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml' });
+
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{ description: 'Bambu G-Code 3MF', accept: { 'application/octet-stream': ['.3mf'] } }],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        setStatus('Gespeichert: {0}', [handle.name || filename], false);
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setStatus('Gespeichert: {0}', [filename], false);
+  } catch (err) {
+    alert(`${t('Fehler')}: ${err.message || err}`);
+  } finally {
+    busy = false;
+    updateButtons();
+  }
 }
 
 async function loadSampleById(id) {
@@ -835,6 +974,21 @@ function bindUIEvents() {
     if (f) loadFile(f);
   });
   btnSave.addEventListener('click', saveGcode);
+  btnSaveBambu.addEventListener('click', saveBambu3mf);
+  btnBambu.addEventListener('click', () => bambuModal.classList.add('open'));
+  $('btnBambuClose').addEventListener('click', () => bambuModal.classList.remove('open'));
+  $('btnBambuCloseX').addEventListener('click', () => bambuModal.classList.remove('open'));
+  bambuModal.addEventListener('click', (e) => { if (e.target === bambuModal) bambuModal.classList.remove('open'); });
+  btnBambuChoose.addEventListener('click', () => bambuInput.click());
+  bambuInput.addEventListener('change', () => {
+    const f = bambuInput.files?.[0];
+    bambuInput.value = '';
+    if (f) loadBambuTemplateFile(f);
+  });
+  btnBambuClear.addEventListener('click', () => {
+    clearBambuTemplate();
+    bambuModal.classList.remove('open');
+  });
 
   sampleSelect.addEventListener('change', () => {
     if (sampleSelect.value) loadSampleById(sampleSelect.value);
@@ -917,6 +1071,10 @@ function bindUIEvents() {
 
   // Keyboard shortcuts (Orca-style: Arrows = layers, Shift = x10, 0-6 = 3D view presets)
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && bambuModal.classList.contains('open')) {
+      bambuModal.classList.remove('open');
+      return;
+    }
     const tag = (document.activeElement?.tagName || '').toUpperCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -985,6 +1143,14 @@ async function boot() {
     buildSettingsUI();
     view3d.setBed(settings.BedX, settings.BedY);
     engineReady = true;
+    const savedTpl = await loadBambuTemplateFromDb();
+    if (savedTpl && savedTpl.bytes) {
+      try {
+        await applyBambuTemplateBuffer(savedTpl.bytes, savedTpl.fileName || 'template.gcode.3mf', false, false);
+      } catch {
+        await clearBambuTemplateFromDb();
+      }
+    }
     setStatus('Bereit – STL- oder STEP-Datei hierher ziehen, öffnen oder Beispielmodell wählen.', [], false);
     updateButtons();
     refreshLanguageUI();

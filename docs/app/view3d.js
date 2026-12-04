@@ -464,6 +464,57 @@ export class GcodeView3D {
     if (below) this._drawBed(mvp, sc, th, true);
   }
 
+  async captureThumbnails() {
+    if (!this.glOk || !this.hasModel || this.cv.width < 4 || this.cv.height < 4) {
+      return { thumb512: null, thumb128: null };
+    }
+    const savedLayer = this.showLayer;
+    const savedYaw = this.yaw;
+    const savedPitch = this.pitch;
+    const savedZoom = this.zoom;
+    const savedPanX = this.panX;
+    const savedPanY = this.panY;
+    try {
+      this.showLayer = Math.max(0, this.layerEnd.length - 1);
+      this.yaw = Math.PI / 4;
+      this.pitch = ISO_PITCH;
+      this.zoom = 1.05;
+      this.panX = 0;
+      this.panY = 0;
+      this.render();
+      this.gl.finish();
+
+      const snap = (size) => new Promise((resolve) => {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const sw = this.cv.width, sh = this.cv.height;
+        const side = Math.min(sw, sh);
+        const sx = (sw - side) / 2;
+        const sy = (sh - side) / 2;
+        ctx.drawImage(this.cv, sx, sy, side, side, 0, 0, size, size);
+        c.toBlob((blob) => {
+          if (!blob) { resolve(null); return; }
+          blob.arrayBuffer().then(resolve).catch(() => resolve(null));
+        }, 'image/png');
+      });
+
+      const [thumb512, thumb128] = await Promise.all([snap(512), snap(128)]);
+      return { thumb512, thumb128 };
+    } catch {
+      return { thumb512: null, thumb128: null };
+    } finally {
+      this.showLayer = savedLayer;
+      this.yaw = savedYaw;
+      this.pitch = savedPitch;
+      this.zoom = savedZoom;
+      this.panX = savedPanX;
+      this.panY = savedPanY;
+      this.render();
+    }
+  }
+
   _drawFlat(buf, mode, count, color) {
     const gl = this.gl;
     gl.uniform4fv(this.uFlatColor, color);

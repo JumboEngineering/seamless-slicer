@@ -8,7 +8,7 @@ let occtInstance = null;
 let lastProgressAt = 0;
 
 async function initDotNet() {
-  const { dotnet } = await import('../_framework/dotnet.js');
+  const { dotnet } = await import('../_framework/dotnet.js?v=2');
   const runtime = await dotnet
     .withDiagnosticTracing(false)
     .create();
@@ -165,6 +165,31 @@ self.onmessage = async (ev) => {
     if (cmd === 'getGcode') {
       const gcode = bridge.GetGcode();
       self.postMessage({ id, ok: true, data: gcode });
+      return;
+    }
+
+    if (cmd === 'loadBambuTemplate') {
+      const u8 = new Uint8Array(msg.buffer);
+      const res = JSON.parse(bridge.LoadBambuTemplate(u8));
+      if (!res.ok) throw new Error(res.error || 'Bambu template load failed');
+      self.postMessage({ id, ok: true, data: res });
+      return;
+    }
+
+    if (cmd === 'clearBambuTemplate') {
+      bridge.ClearBambuTemplate();
+      self.postMessage({ id, ok: true, data: true });
+      return;
+    }
+
+    if (cmd === 'exportBambu3mf') {
+      const t512 = msg.thumb512 ? new Uint8Array(msg.thumb512) : new Uint8Array(0);
+      const t128 = msg.thumb128 ? new Uint8Array(msg.thumb128) : new Uint8Array(0);
+      const arr = bridge.ExportBambu3mf(msg.modelName || 'SeamlessSlicer', t512, t128);
+      if (!arr || arr.byteLength === 0) throw new Error('Could not build .gcode.3mf');
+      const copy = new Uint8Array(arr.byteLength);
+      copy.set(arr);
+      self.postMessage({ id, ok: true, data: copy.buffer }, [copy.buffer]);
       return;
     }
 

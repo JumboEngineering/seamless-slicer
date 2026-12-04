@@ -5536,7 +5536,7 @@ namespace SeamlessSlicer
             sb.Append("; Düse " + F3(s.NozzleDia) + " mm, Schicht " + F3(s.LayerH) + " mm, Wand " + F3(w) + " mm, Rippenzug " + F3(s.RibW) + " mm, Rippen " + F3(s.RibDepth) + " mm tief, Abstand " + F3(s.RibSpacing) + " mm, Winkel " + F3(s.RibAngle) + " Grad\n");
             sb.Append("M82 ; absolute Extrusion\n");
             sb.Append(sub(s.StartG)).Append('\n');
-            sb.Append("G92 E0\nM106 S0\n");
+            sb.Append("M82 ; absolute Extrusion\nG92 E0\nM106 S0\n");
             if (s.Accel > 0) sb.Append("M204 S").Append((int)Math.Round(s.Accel)).Append(" ; Beschleunigung\n");
             int travelF = (int)Math.Round(s.TravelSpeed * 60);
 

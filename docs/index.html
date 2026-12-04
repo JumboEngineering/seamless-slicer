@@ -7,7 +7,7 @@
 <meta name="description" content="Seamless Slicer im Browser: STL & STEP im Vasenmodus mit inneren Kreuzrippen und Rautenfachwerk slicen – 100 % lokal im Browser, ohne Installation.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/icon.png">
-<link rel="stylesheet" href="app/style.css?v=2">
+<link rel="stylesheet" href="app/style.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -40,6 +40,15 @@
       <button type="button" class="btn" id="btnSave" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span data-i18n="G-Code speichern…">G-Code speichern…</span>
+      </button>
+
+      <button type="button" class="btn btn-bambu" id="btnSaveBambu" hidden disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-i18n="Bambu .3mf speichern…">Bambu .3mf speichern…</span>
+      </button>
+
+      <button type="button" class="btn btn-bambu-chip" id="btnBambu" disabled>
+        <span id="btnBambuLabel" data-i18n="Bambu .3mf">Bambu .3mf</span>
       </button>
     </div>
 
@@ -94,8 +103,8 @@
       </div>
 
       <div class="sidebar-tools">
-        <button type="button" class="btn" id="btnImportIni" data-i18n="INI importieren">INI importieren</button>
-        <button type="button" class="btn" id="btnExportIni" data-i18n="INI exportieren">INI exportieren</button>
+        <button type="button" class="btn" id="btnImportIni" data-i18n="INI laden">INI laden</button>
+        <button type="button" class="btn" id="btnExportIni" data-i18n="INI speichern">INI speichern</button>
         <button type="button" class="btn" id="btnReset" data-i18n="Standardwerte">Standardwerte</button>
       </div>
     </aside>
@@ -172,13 +181,40 @@
   </div>
 </div>
 
-<input type="file" id="fileInput" accept=".stl,.step,.stp,.ini" hidden>
+<input type="file" id="fileInput" accept=".stl,.step,.stp,.3mf,.ini" hidden>
 <input type="file" id="iniInput" accept=".ini,.txt" hidden>
+<input type="file" id="bambuInput" accept=".3mf" hidden>
 
-<div class="drop-overlay" id="dropOverlay">
-  <div class="drop-pill" data-i18n="Datei zum Slicen ablegen (.stl, .step, .stp, .ini)">Datei zum Slicen ablegen (.stl, .step, .stp, .ini)</div>
+<div class="modal-backdrop" id="bambuModal" role="dialog" aria-modal="true" aria-labelledby="bambuModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="bambuModalTitle" data-i18n="Bambu-Drucker-Vorlage (.gcode.3mf)">Bambu-Drucker-Vorlage (.gcode.3mf)</h2>
+      <button type="button" class="icon-btn" id="btnBambuCloseX" aria-label="Schließen">✕</button>
+    </div>
+    <div class="modal-status" id="bambuStatusBox" hidden>
+      <b id="bambuStatusTitle"></b>
+      <span id="bambuStatusMeta"></span>
+    </div>
+    <p style="margin:0 0 8px;font-weight:600;font-size:12.5px" data-i18n="So druckst du direkt per WLAN & AMS über Bambu Studio:">So druckst du direkt per WLAN &amp; AMS über Bambu Studio:</p>
+    <ul class="modal-steps">
+      <li data-i18n="1. In Bambu Studio irgendein kleines Teil (z. B. einen Würfel) mit deinem Drucker, deiner Bauplatte und deinem Filament slicen.">1. In Bambu Studio irgendein kleines Teil (z. B. einen Würfel) mit deinem Drucker, deiner Bauplatte und deinem Filament slicen.</li>
+      <li data-i18n="2. Datei → Exportieren → „Geslicete Platte exportieren“ (.gcode.3mf) wählen.">2. Datei → Exportieren → „Geslicete Platte exportieren“ (.gcode.3mf) wählen.</li>
+      <li data-i18n="3. Diese Datei hier auswählen (oder einfach ins Fenster ziehen) – dein Browser merkt sie sich lokal.">3. Diese Datei hier auswählen (oder einfach ins Fenster ziehen) – dein Browser merkt sie sich lokal.</li>
+      <li data-i18n="4. Danach auf „Bambu .3mf speichern…“ klicken und die Datei in Bambu Studio direkt an deinen Drucker senden!">4. Danach auf „Bambu .3mf speichern…“ klicken und die Datei in Bambu Studio direkt an deinen Drucker senden!</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-bambu" id="btnBambuChoose" data-i18n="Vorlage auswählen (.gcode.3mf)…">Vorlage auswählen (.gcode.3mf)…</button>
+      <button type="button" class="btn btn-danger" id="btnBambuClear" hidden data-i18n="Vorlage entfernen">Vorlage entfernen</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="btnBambuClose" data-i18n="Schließen">Schließen</button>
+    </div>
+  </div>
 </div>
 
-<script type="module" src="app/app.js?v=6"></script>
+<div class="drop-overlay" id="dropOverlay">
+  <div class="drop-pill" data-i18n="Datei zum Slicen ablegen (.stl, .step, .stp, .gcode.3mf, .ini)">Datei zum Slicen ablegen (.stl, .step, .stp, .gcode.3mf, .ini)</div>
+</div>
+
+<script type="module" src="app/app.js?v=8"></script>
 </body>
 </html>

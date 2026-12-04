@@ -3,10 +3,10 @@
 
 /_framework/*.wasm
   Content-Type: application/wasm
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /_framework/*.js
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /samples/*.stl
   Cache-Control: public, max-age=604800
