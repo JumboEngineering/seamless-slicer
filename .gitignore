@@ -6,13 +6,19 @@
 # Persönliche Einstellungen (entstehen beim Schließen neben der .exe)
 SeamlessSlicer.ini
 
-# Testmodelle bleiben lokal (die Bilder der Projektseite liegen in docs/img)
+# Testmodelle bleiben lokal (die Bilder der Projektseite liegen in docs/img, Beispielmodelle in docs/samples)
 Test Modelle/
 *.stl
+!docs/samples/*.stl
 *.step
 *.stp
 *.3mf
 *.obj
+
+# WebAssembly Build-Zwischenprodukte (Ergebnis liegt in docs/_framework/)
+web/wasm/bin/
+web/wasm/obj/
+web/wasm/out/
 
 # Ausgaben beim Testen
 *.gcode

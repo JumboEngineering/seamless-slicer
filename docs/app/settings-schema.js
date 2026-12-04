@@ -1,0 +1,158 @@
+// Exact settings schema matching src/MainForm.cs (DefineSettings) + SeamlessSlicer.ini compatibility
+
+export const SETTINGS_SCHEMA = [
+  { type: 'cat', key: 'Modell', label: 'Modell' },
+  { type: 'num', key: 'Scale', label: 'Skalierung', unit: '%', min: 1, max: 1000, dec: 0, inc: 5 },
+  { type: 'num', key: 'ArcRes', label: 'Kurvenauflösung', unit: '°', tip: 'Winkel je Schritt beim Nachbilden runder Bögen (0 = aus, Facetten wie in der Datei)', min: 0, max: 15, dec: 1, inc: 0.5 },
+  { type: 'bool', key: 'IslandBridge', label: 'Mehrere Teile mit Opferbrücke verbinden' },
+
+  { type: 'cat', key: 'Kreuzrippen', label: 'Kreuzrippen' },
+  { type: 'num', key: 'RibDepth', label: 'Rippentiefe nach innen', unit: 'mm', tip: '0 = keine Rippen', min: 0, max: 50, dec: 1, inc: 0.5 },
+  { type: 'num', key: 'RibSpacing', label: 'Rippenabstand', unit: 'mm', tip: 'normal entlang der Wand, im Schalenmodus entlang der Mittellinie', min: 3, max: 200, dec: 1, inc: 1 },
+  { type: 'num', key: 'RibAngle', label: 'Rippenwinkel', unit: '°', tip: 'Winkel zur Senkrechten', min: 0, max: 75, dec: 0, inc: 5 },
+  { type: 'num', key: 'MaxOverhang', label: 'Max. Überhang beim Rippenwachstum', unit: '°', min: 10, max: 80, dec: 0, inc: 5 },
+  { type: 'bool', key: 'CornerCross', label: 'Rippen in Ecken über die Winkelhalbierende' },
+  { type: 'bool', key: 'AdaptRibCount', label: 'Rippenzahl an Umfang anpassen (2 → 1)' },
+  { type: 'bool', key: 'KissStagger', label: 'Rippen in der Mitte überlappen' },
+  { type: 'num', key: 'KissShift', label: 'Treffpunkt innen/außen versetzen', unit: '%', tip: 'in % des Abstands zwischen den Wänden', min: 0, max: 80, dec: 0, inc: 5 },
+  { type: 'bool', key: 'InnerRibs', label: 'Eigene Rippen an der Innenwand' },
+  { type: 'num', key: 'NearGap', label: 'Spalt innen/außen verschweißen bis', unit: 'mm', tip: '0 = aus', min: 0, max: 10, dec: 1, inc: 0.5 },
+
+  { type: 'cat', key: 'Schalenmodus', label: 'Schalenmodus' },
+  { type: 'bool', key: 'Shell', label: 'Schalenmodus einschalten' },
+  { type: 'bool', key: 'ShellHoleCut', label: 'Löcher nur aussparen (keine Lochwand)', tip: 'Querrippen laufen von vorne bis hinten durch und enden am Loch; das Loch bekommt keine eigene Wand' },
+  { type: 'num', key: 'ShellGrowAngle', label: 'Wachstumswinkel der Rippen', unit: '°', tip: 'Winkel zur Senkrechten', min: 10, max: 80, dec: 0, inc: 5 },
+  { type: 'num', key: 'ShellLight', label: 'Rippen leichter', unit: '%', tip: 'Zwischen den Kreuzungen kürzen (0 = aus, 100 = bis zur Mindesttiefe)', min: 0, max: 100, dec: 0, inc: 5 },
+  { type: 'num', key: 'ShellMinDepth', label: 'Mindesttiefe der Rippen', unit: 'mm', tip: 'ab Wand (0 = Rippe verschwindet ganz)', min: 0, max: 20, dec: 1, inc: 0.1 },
+  { type: 'num', key: 'ShellMidLink', label: 'Verbindungen zwischen zwei Kreuzungen', unit: '', tip: 'Anzahl (0 = keine)', min: 0, max: 10, dec: 0, inc: 1 },
+  {
+    type: 'note',
+    label: 'Querrippen rechtwinklig zur Mittellinie der Form (für Flügel, Leitwerke, Ruder). Rippenabstand (hier entlang der Mittellinie), Rippenwinkel und „Rippen in der Mitte überlappen“ aus „Kreuzrippen“ gelten auch hier.\n' +
+      'Leichtere Rippen: Die beiden Hälften verbinden sich nur noch an den Kreuzungen (dort weiter überlappend). Danach werden sie kürzer – 100 % bis hinunter zur Mindesttiefe, 50 % halb so weit – und wachsen bis zur nächsten Kreuzung im Wachstumswinkel nach.'
+  },
+
+  { type: 'cat', key: 'Schichten', label: 'Schichten' },
+  { type: 'num', key: 'LayerH', label: 'Schichthöhe', unit: 'mm', min: 0.05, max: 0.8, dec: 2, inc: 0.02 },
+  { type: 'num', key: 'FirstH', label: 'Erste Schicht', unit: 'mm', min: 0.05, max: 0.8, dec: 2, inc: 0.01 },
+  { type: 'num', key: 'WallW', label: 'Wandstärke', unit: 'mm', min: 0.15, max: 2.0, dec: 2, inc: 0.05 },
+  { type: 'num', key: 'RibW', label: 'Rippe je Zug', unit: 'mm', tip: 'Breite eines Zuges – eine Rippe besteht aus 2 Zügen', min: 0.15, max: 2.0, dec: 2, inc: 0.05 },
+  { type: 'num', key: 'Flow', label: 'Fluss', unit: '%', min: 50, max: 150, dec: 0, inc: 1 },
+  { type: 'num', key: 'TopLayers', label: 'Deckelschichten', unit: 'Schichten', tip: '0 = oben offen', min: 0, max: 20, dec: 0, inc: 1 },
+  { type: 'num', key: 'BottomLayers', label: 'Bodenschichten', unit: 'Schichten', tip: '0 = unten offen', min: 0, max: 20, dec: 0, inc: 1 },
+  { type: 'num', key: 'Brim', label: 'Brim', unit: 'Linien', min: 0, max: 40, dec: 0, inc: 1 },
+
+  { type: 'cat', key: 'Geschwindigkeit & Temperatur', label: 'Geschwindigkeit & Temperatur' },
+  { type: 'num', key: 'Speed2', label: 'Außenwand', unit: 'mm/s', min: 5, max: 300, dec: 0, inc: 5 },
+  { type: 'num', key: 'RibSpeed', label: 'Rippen', unit: 'mm/s', min: 5, max: 300, dec: 0, inc: 5 },
+  { type: 'num', key: 'InfillSpeed', label: 'Boden-Füllung', unit: 'mm/s', min: 5, max: 300, dec: 0, inc: 5 },
+  { type: 'num', key: 'FirstSpeed2', label: 'Erste Schicht', unit: 'mm/s', min: 5, max: 100, dec: 0, inc: 1 },
+  { type: 'num', key: 'TravelSpeed', label: 'Leerfahrten', unit: 'mm/s', min: 20, max: 500, dec: 0, inc: 10 },
+  { type: 'num', key: 'Accel', label: 'Beschleunigung', unit: 'mm/s²', tip: '0 = Einstellung des Druckers', min: 0, max: 20000, dec: 0, inc: 100 },
+  { type: 'num', key: 'MaxFlow', label: 'Max. Volumenstrom', unit: 'mm³/s', tip: '0 = aus', min: 0, max: 50, dec: 1, inc: 0.5 },
+  { type: 'num', key: 'MinLayerTime', label: 'Min. Schichtzeit', unit: 's', min: 0, max: 60, dec: 0, inc: 1 },
+  { type: 'num', key: 'Retract', label: 'Rückzug', unit: 'mm', min: 0, max: 10, dec: 1, inc: 0.1 },
+  { type: 'num', key: 'NozzleT', label: 'Düse', unit: '°C', min: 150, max: 300, dec: 0, inc: 5 },
+  { type: 'num', key: 'BedT', label: 'Bett', unit: '°C', min: 0, max: 120, dec: 0, inc: 5 },
+  { type: 'num', key: 'Fan', label: 'Lüfter ab Schicht 3', unit: '%', min: 0, max: 100, dec: 0, inc: 5 },
+
+  { type: 'cat', key: 'Drucker', label: 'Drucker' },
+  { type: 'num', key: 'NozzleDia', label: 'Düsen-Ø', unit: 'mm', tip: 'Wird in den G-Code-Kopf geschrieben (z. B. für Drucker-Display / Düsenprüfung)', min: 0.1, max: 2.0, dec: 2, inc: 0.05 },
+  { type: 'num', key: 'FilDia', label: 'Filament-Ø', unit: 'mm', min: 1, max: 3, dec: 2, inc: 0.01 },
+  { type: 'num', key: 'Density', label: 'Materialdichte', unit: 'g/cm³', tip: 'PLA 1,24', min: 0.5, max: 3, dec: 2, inc: 0.01 },
+  { type: 'num', key: 'BedX', label: 'Bett X', unit: 'mm', min: 50, max: 1000, dec: 0, inc: 10 },
+  { type: 'num', key: 'BedY', label: 'Bett Y', unit: 'mm', min: 50, max: 1000, dec: 0, inc: 10 },
+  { type: 'num', key: 'BedZ', label: 'Max. Höhe Z', unit: 'mm', min: 50, max: 1000, dec: 0, inc: 10 },
+];
+
+export const DEFAULT_COLLAPSED = new Set(['Drucker']);
+
+// Extra UI strings specific to the Web App (merged on top of Lang.cs dictionary from WASM)
+export const WEB_L10N_EN = {
+  'Modell öffnen…': 'Open model…',
+  'G-Code speichern…': 'Save G-code…',
+  'Einstellungen': 'Settings',
+  'Start-/End-G-Code': 'Start/end G-code',
+  'Dunkelmodus': 'Dark mode',
+  'Außenwand': 'Outer wall',
+  'Rippen': 'Ribs',
+  'Boden-Füllung': 'Bottom infill',
+  'Druckzeit: –': 'Print time: –',
+  'Gewicht: –': 'Weight: –',
+  'STL- oder STEP-Datei hierher ziehen': 'Drag an STL or STEP file here',
+  'Ziehen: drehen · Rad: zoomen · Rechts: verschieben · 0–6: Ansichten': 'Drag: rotate · Wheel: zoom · Right: pan · 0–6: views',
+  'Slicer-Engine wird geladen…': 'Loading slicer engine…',
+  'Bereit – STL- oder STEP-Datei hierher ziehen, öffnen oder Beispielmodell wählen.': 'Ready – drag an STL or STEP file here, open one, or choose a sample model.',
+  'STEP wird im Browser umgewandelt (Open CASCADE)…': 'Converting STEP in browser (Open CASCADE)…',
+  'STEP-Umwandler wird geladen…': 'Loading STEP converter…',
+  'Beispielmodell…': 'Sample model…',
+  'Hohler Tropfen (Innenwand)': 'Hollow teardrop (inner wall)',
+  'Sechseck mit Loch (Ring-Modus)': 'Hexagon with hole (ring mode)',
+  'Zwei Türme (Opferbrücke)': 'Two towers (sacrificial bridge)',
+  'Tragfläche (Schalenmodus)': 'Wing section (shell mode)',
+  'Info & Windows .exe': 'Info & Windows .exe',
+  'Impressum': 'Imprint',
+  'Standardwerte': 'Reset defaults',
+  'INI importieren': 'Import .ini',
+  'INI exportieren': 'Export .ini',
+  'Alles läuft 100 % lokal in deinem Browser – keine Dateien werden hochgeladen.': 'Everything runs 100% locally in your browser – no files are uploaded.',
+  'Datei zum Slicen ablegen (.stl, .step, .stp, .ini)': 'Drop file to slice (.stl, .step, .stp, .ini)',
+  'Beide': 'Split',
+  '2D': '2D',
+  '3D': '3D',
+  'Einstellungen zurücksetzen?': 'Reset all settings to defaults?',
+  'Modell konnte nicht geladen werden:': 'Could not load model:',
+  'INI geladen.': 'INI loaded.',
+  'STEP-Datei konnte nicht eingelesen werden.': 'Could not parse STEP file.',
+  '2D: Mausrad zoomen · Ziehen verschieben · Doppelklick zurück': '2D: Wheel zoom · Drag pan · Double-click reset',
+};
+
+export function settingsToIni(settings, dark, lang, collapsed) {
+  const lines = [];
+  for (const item of SETTINGS_SCHEMA) {
+    if (item.type === 'num' || item.type === 'bool') {
+      const v = settings[item.key];
+      if (typeof v === 'number' && Number.isFinite(v)) lines.push(`${item.key}=${v}`);
+    }
+  }
+  lines.push(`Dark=${dark ? 1 : 0}`);
+  lines.push(`Lang=${lang}`);
+  lines.push(`StartG=${(settings.StartG || '').replace(/\r?\n/g, '\\n')}`);
+  lines.push(`EndG=${(settings.EndG || '').replace(/\r?\n/g, '\\n')}`);
+  lines.push(`Collapsed=${Array.from(collapsed).join('|')}`);
+  return lines.join('\r\n') + '\r\n';
+}
+
+export function parseIniInto(text, baseSettings) {
+  const next = { ...baseSettings };
+  let dark = null;
+  let lang = null;
+  let collapsed = null;
+  let oldShellSp = 0;
+  const known = new Set(SETTINGS_SCHEMA.filter(x => x.type === 'num' || x.type === 'bool').map(x => x.key));
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const idx = rawLine.indexOf('=');
+    if (idx <= 0) continue;
+    const k = rawLine.slice(0, idx).trim();
+    const v = rawLine.slice(idx + 1);
+    if (k === 'StartG') {
+      next.StartG = v.replace(/\\n/g, '\n').replace('M104 S150\nG28', 'M104 S{NOZZLE}\nG28');
+      continue;
+    }
+    if (k === 'EndG') { next.EndG = v.replace(/\\n/g, '\n'); continue; }
+    if (k === 'Dark') { dark = v.trim() === '1'; continue; }
+    if (k === 'Lang') { lang = v.trim().toLowerCase() === 'en' ? 'en' : 'de'; continue; }
+    if (k === 'Collapsed') {
+      collapsed = new Set(v.split('|').map(s => s.trim()).filter(Boolean));
+      continue;
+    }
+    const dv = Number(v.trim());
+    if (!Number.isFinite(dv)) continue;
+    if (k === 'ShellSpacing') { oldShellSp = dv; continue; }
+    if (known.has(k)) next[k] = dv;
+  }
+  if (oldShellSp > 0 && next.Shell > 0.5) {
+    next.RibSpacing = Math.max(3, Math.min(200, oldShellSp));
+  }
+  return { settings: next, dark, lang, collapsed };
+}

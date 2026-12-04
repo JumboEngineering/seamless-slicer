@@ -1,0 +1,983 @@
+// Seamless Slicer Web App – main UI controller
+import {
+  SETTINGS_SCHEMA,
+  DEFAULT_COLLAPSED,
+  WEB_L10N_EN,
+  settingsToIni,
+  parseIniInto,
+} from './settings-schema.js';
+import { LayerView2D } from './view2d.js';
+import { GcodeView3D } from './view3d.js';
+
+const THEMES = {
+  light: {
+    view: '#ffffff',
+    plate: '#fafafb',
+    gridFine: '#e8e8ec',
+    gridCoarse: '#c8c8d0',
+    gridBorder: '#a0a0aa',
+    outline: '#aaaab4',
+    viewText: '#6e6e78',
+    dot: '#141418',
+  },
+  dark: {
+    view: '#1e1f22',
+    plate: '#2c2e32',
+    gridFine: '#34363b',
+    gridCoarse: '#464950',
+    gridBorder: '#70737c',
+    outline: '#5f626a',
+    viewText: '#9699a0',
+    dot: '#ffffff',
+  },
+};
+
+const SAMPLES = [
+  { id: 'wing', file: 'samples/wing.stl', name: 'wing.stl', label: 'Tragfläche (Schalenmodus)', patch: { Shell: 1, ShellHoleCut: 1, LineW: 0.5, WallW: 0.5, RibW: 0.4, RibSpacing: 15, RibDepth: 4 } },
+  { id: 'tropfen', file: 'samples/tropfen-hohl.stl', name: 'Tropfen_hohl.stl', label: 'Hohler Tropfen (Innenwand)', patch: { Shell: 0, RibDepth: 4, RibSpacing: 12, InnerRibs: 1 } },
+  { id: 'sechseck', file: 'samples/sechseck.stl', name: 'Sechseck.stl', label: 'Sechseck mit Loch (Ring-Modus)', patch: { Shell: 1, ShellHoleCut: 0, RibSpacing: 15, RibDepth: 4 } },
+  { id: 'tuerme', file: 'samples/zwei-tuerme.stl', name: 'Zwei_Tuerme.stl', label: 'Zwei Türme (Opferbrücke)', patch: { Shell: 0, IslandBridge: 1, RibDepth: 4, RibSpacing: 14 } },
+];
+
+// ---- DOM references
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const fileInput = $('fileInput');
+const iniInput = $('iniInput');
+const btnOpen = $('btnOpen');
+const btnSave = $('btnSave');
+const sampleSelect = $('sampleSelect');
+const statusEl = $('statusText');
+const progressBar = $('progressBar');
+const progressFill = $('progressFill');
+const warningsBar = $('warningsBar');
+const settingsContainer = $('settingsContainer');
+const startGEl = $('startG');
+const endGEl = $('endG');
+const layerSlider = $('layerSlider');
+const layerLabel = $('layerLabel');
+const btnPrevLayer = $('btnPrevLayer');
+const btnNextLayer = $('btnNextLayer');
+const timeVal = $('timeVal');
+const weightVal = $('weightVal');
+const partsVal = $('partsVal');
+const emptyCta = $('emptyCta');
+const dropOverlay = $('dropOverlay');
+const viewsStage = $('viewsStage');
+const sidebarEl = $('sidebar');
+
+// ---- State
+let lang = localStorage.getItem('ss-lang') || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+let dark = (localStorage.getItem('ss-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+let viewMode = window.innerWidth <= 960 ? '3d' : 'split';
+let dictEn = { ...WEB_L10N_EN };
+let defaultSettings = null;
+let settings = null;
+let collapsed = new Set(DEFAULT_COLLAPSED);
+
+let worker = null;
+let reqId = 0;
+const pending = new Map();
+let engineReady = false;
+let busy = false;
+let pendingSlice = false;
+let sliceTimer = null;
+
+let modelName = '';
+let modelLoaded = false;
+let lastSlice = null;
+let lastModelSeq = 0;
+let slicedModelSeq = -1;
+let currentLayerIdx = 0;
+let layerFetchSeq = 0;
+let layerCache = new Map();
+let statusState = { key: 'Slicer-Engine wird geladen…', args: [], busy: true };
+
+const fieldWidgets = new Map(); // key -> { def, input, chk, labelEl, unitEl }
+const catBlocks = new Map();    // key -> { block, titleEl }
+const noteEls = [];             // { el, de }
+
+function t(de) {
+  if (lang !== 'en' || !de) return de || '';
+  return dictEn[de] || de;
+}
+
+function tf(deFmt, ...args) {
+  let s = t(deFmt);
+  args.forEach((v, i) => {
+    s = s.replace(new RegExp(`\\{${i}(?::[^}]*)?\\}`, 'g'), String(v));
+  });
+  return s;
+}
+
+function fmtNum(v, dec = 0) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '0';
+  return n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec,
+    useGrouping: false,
+  });
+}
+
+function fmtInt(v) {
+  return Math.round(v).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
+}
+
+function fmtDim(v) {
+  return Number(v).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+    useGrouping: false,
+  });
+}
+
+function getThemeColors() {
+  return dark ? THEMES.dark : THEMES.light;
+}
+
+// ---- Views
+const view2d = new LayerView2D($('canvas2d'), getThemeColors, t);
+const view3d = new GcodeView3D($('canvas3d'), getThemeColors);
+
+// ---- Worker bridge
+function callWorker(cmd, payload = {}, transfers = []) {
+  return new Promise((resolve, reject) => {
+    const id = ++reqId;
+    pending.set(id, { resolve, reject });
+    worker.postMessage({ id, cmd, ...payload }, transfers);
+  });
+}
+
+function initWorker() {
+  worker = new Worker('./app/worker.js', { type: 'module' });
+  worker.onmessage = (ev) => {
+    const msg = ev.data;
+    if (msg.type === 'progress') {
+      const p = Math.max(0, Math.min(100, msg.pct | 0));
+      progressBar.classList.add('active');
+      progressFill.style.width = `${p}%`;
+      setStatus('Slicen… {0} %', [p], true);
+      return;
+    }
+    if (msg.type === 'stepStatus') {
+      if (msg.stage === 'loading') setStatus('STEP-Umwandler wird geladen…', [], true);
+      else setStatus('STEP wird im Browser umgewandelt (Open CASCADE)…', [], true);
+      return;
+    }
+    const p = pending.get(msg.id);
+    if (!p) return;
+    pending.delete(msg.id);
+    if (msg.ok) p.resolve(msg.data);
+    else p.reject(new Error(msg.error || 'Worker error'));
+  };
+  worker.onerror = (err) => {
+    setStatus('Laden fehlgeschlagen.', [], false);
+    console.error('Worker error:', err);
+  };
+}
+
+// ---- Status & UI helpers
+function setStatus(key, args = [], isBusy = false) {
+  statusState = { key, args, busy: isBusy };
+  renderStatus();
+}
+
+function renderStatus() {
+  statusEl.textContent = tf(statusState.key, ...statusState.args);
+  statusEl.classList.toggle('busy', !!statusState.busy);
+  if (!statusState.busy) {
+    progressBar.classList.remove('active');
+    progressFill.style.width = '0%';
+  }
+}
+
+function updateButtons() {
+  btnOpen.disabled = !engineReady || busy;
+  sampleSelect.disabled = !engineReady || busy;
+  btnSave.disabled = !engineReady || busy || !(lastSlice && lastSlice.hasGcode);
+  const hasLayers = !!(lastSlice && lastSlice.layerCount > 0);
+  layerSlider.disabled = !hasLayers;
+  btnPrevLayer.disabled = !hasLayers || currentLayerIdx <= 0;
+  btnNextLayer.disabled = !hasLayers || currentLayerIdx >= (lastSlice ? lastSlice.layerCount - 1 : 0);
+}
+
+// ---- Persistence (localStorage)
+const LS_SETTINGS_KEY = 'ss-web-settings-v1';
+const LS_COLLAPSED_KEY = 'ss-web-collapsed-v1';
+
+function loadPersistedSettings() {
+  settings = { ...defaultSettings };
+  try {
+    const raw = localStorage.getItem(LS_SETTINGS_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      for (const k of Object.keys(defaultSettings)) {
+        if (saved[k] !== undefined && saved[k] !== null) settings[k] = saved[k];
+      }
+    }
+    const colRaw = localStorage.getItem(LS_COLLAPSED_KEY);
+    if (colRaw) collapsed = new Set(JSON.parse(colRaw));
+  } catch { /* ignore */ }
+}
+
+function savePersistedSettings() {
+  if (!settings) return;
+  try {
+    localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(settings));
+    localStorage.setItem(LS_COLLAPSED_KEY, JSON.stringify(Array.from(collapsed)));
+  } catch { /* ignore */ }
+}
+
+// ---- Settings Sidebar Builder
+function clamp(v, a, b) {
+  return v < a ? a : (v > b ? b : v);
+}
+
+function roundDec(v, dec) {
+  const f = Math.pow(10, dec);
+  return Math.round(v * f) / f;
+}
+
+function parseLocaleNum(str) {
+  const clean = String(str).trim().replace(',', '.');
+  if (!clean) return NaN;
+  return Number(clean);
+}
+
+function buildSettingsUI() {
+  settingsContainer.innerHTML = '';
+  fieldWidgets.clear();
+  catBlocks.clear();
+  noteEls.length = 0;
+
+  let currentBody = null;
+
+  for (const item of SETTINGS_SCHEMA) {
+    if (item.type === 'cat') {
+      const block = document.createElement('div');
+      block.className = 'cat-block' + (collapsed.has(item.key) ? ' collapsed' : '');
+
+      const hdr = document.createElement('button');
+      hdr.type = 'button';
+      hdr.className = 'cat-hdr';
+      const arrow = document.createElement('span');
+      arrow.className = 'arrow';
+      arrow.textContent = '▾';
+      const title = document.createElement('span');
+      title.textContent = t(item.label);
+      const line = document.createElement('span');
+      line.className = 'line';
+      hdr.append(arrow, title, line);
+
+      const body = document.createElement('div');
+      body.className = 'cat-body';
+
+      hdr.addEventListener('click', () => {
+        const isCol = block.classList.toggle('collapsed');
+        if (isCol) collapsed.add(item.key);
+        else collapsed.delete(item.key);
+        savePersistedSettings();
+      });
+
+      block.append(hdr, body);
+      settingsContainer.appendChild(block);
+      catBlocks.set(item.key, { block, titleEl: title, de: item.label });
+      currentBody = body;
+      continue;
+    }
+
+    if (item.type === 'note') {
+      const note = document.createElement('div');
+      note.className = 'cat-note';
+      note.textContent = t(item.label);
+      currentBody.appendChild(note);
+      noteEls.push({ el: note, de: item.label });
+      continue;
+    }
+
+    if (item.type === 'bool') {
+      const row = document.createElement('div');
+      row.className = 'field-row bool-row';
+      const lbl = document.createElement('label');
+      lbl.className = 'field-label';
+      lbl.textContent = t(item.label);
+      const wrap = document.createElement('div');
+      wrap.className = 'chk-wrap';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.id = `set_${item.key}`;
+      lbl.htmlFor = chk.id;
+      chk.checked = (settings[item.key] || 0) > 0.5;
+      if (item.tip) {
+        row.title = t(item.tip);
+      }
+      chk.addEventListener('change', () => {
+        settings[item.key] = chk.checked ? 1 : 0;
+        savePersistedSettings();
+        requestSlice();
+      });
+      wrap.appendChild(chk);
+      row.append(lbl, wrap);
+      currentBody.appendChild(row);
+      fieldWidgets.set(item.key, { def: item, chk, labelEl: lbl, rowEl: row });
+      continue;
+    }
+
+    if (item.type === 'num') {
+      const row = document.createElement('div');
+      row.className = 'field-row';
+      const lbl = document.createElement('label');
+      lbl.className = 'field-label';
+      lbl.textContent = t(item.label);
+
+      const box = document.createElement('div');
+      box.className = 'num-box';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'decimal';
+      input.id = `set_${item.key}`;
+      lbl.htmlFor = input.id;
+      input.value = fmtNum(clamp(settings[item.key], item.min, item.max), item.dec);
+
+      const unitEl = document.createElement('span');
+      unitEl.className = 'unit';
+      unitEl.textContent = item.unit ? t(item.unit) : '';
+
+      if (item.tip) row.title = t(item.tip);
+
+      const commit = (rawVal) => {
+        const parsed = typeof rawVal === 'number' ? rawVal : parseLocaleNum(input.value);
+        if (Number.isFinite(parsed)) {
+          const clamped = roundDec(clamp(parsed, item.min, item.max), item.dec);
+          const changed = clamped !== settings[item.key];
+          settings[item.key] = clamped;
+          input.value = fmtNum(clamped, item.dec);
+          if (changed) {
+            if (item.key === 'BedX' || item.key === 'BedY') {
+              view3d.setBed(settings.BedX, settings.BedY);
+            }
+            savePersistedSettings();
+            requestSlice();
+          }
+        } else {
+          input.value = fmtNum(settings[item.key], item.dec);
+        }
+      };
+
+      const step = (dir) => {
+        const cur = parseLocaleNum(input.value);
+        const base = Number.isFinite(cur) ? cur : settings[item.key];
+        commit(base + dir * item.inc);
+        input.select();
+      };
+
+      input.addEventListener('blur', () => commit());
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); input.select(); }
+        else if (e.key === 'Escape') { e.preventDefault(); input.value = fmtNum(settings[item.key], item.dec); input.select(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); step(1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); }
+      });
+      input.addEventListener('wheel', (e) => {
+        if (document.activeElement !== input) return;
+        e.preventDefault();
+        step(e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+
+      box.addEventListener('click', (e) => {
+        if (e.target !== input) { input.focus(); input.select(); }
+      });
+
+      box.append(input, unitEl);
+      row.append(lbl, box);
+      currentBody.appendChild(row);
+      fieldWidgets.set(item.key, { def: item, input, labelEl: lbl, unitEl, rowEl: row });
+    }
+  }
+
+  const hint = document.createElement('div');
+  hint.className = 'sidebar-hint';
+  const hintDe =
+    'Kategorien per Klick auf die Überschrift ein- und ausklappen.\n\n' +
+    'Rippen ragen von der Außenwand nach innen und kreuzen sich diagonal (Rautenmuster). ' +
+    'Die Spitze berührt die gegenüberliegende Wand nicht – wo es zu eng ist, wird die Rippe gekürzt oder weggelassen. ' +
+    'In Ecken laufen die Rippen über die Winkelhalbierende, bis sie die Rippen der anderen Wand berühren, und verschweißen dort.';
+  hint.textContent = t(hintDe);
+  settingsContainer.appendChild(hint);
+  noteEls.push({ el: hint, de: hintDe });
+
+  startGEl.value = settings.StartG || '';
+  endGEl.value = settings.EndG || '';
+}
+
+function syncSettingsToUI() {
+  for (const [key, w] of fieldWidgets.entries()) {
+    if (w.chk) w.chk.checked = (settings[key] || 0) > 0.5;
+    if (w.input) w.input.value = fmtNum(clamp(settings[key], w.def.min, w.def.max), w.def.dec);
+  }
+  startGEl.value = settings.StartG || '';
+  endGEl.value = settings.EndG || '';
+  for (const [key, c] of catBlocks.entries()) {
+    c.block.classList.toggle('collapsed', collapsed.has(key));
+  }
+  view3d.setBed(settings.BedX, settings.BedY);
+}
+
+function refreshLanguageUI() {
+  root.lang = lang;
+  root.dataset.lang = lang;
+  document.querySelectorAll('[data-lang-btn]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.langBtn === lang);
+  });
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+
+  // Update sample dropdown labels
+  Array.from(sampleSelect.options).forEach((opt) => {
+    if (opt.dataset.i18n) opt.textContent = t(opt.dataset.i18n);
+  });
+
+  // Update settings labels, units, tooltips, notes
+  for (const [, c] of catBlocks.entries()) {
+    c.titleEl.textContent = t(c.de);
+  }
+  for (const n of noteEls) {
+    n.el.textContent = t(n.de);
+  }
+  for (const [key, w] of fieldWidgets.entries()) {
+    w.labelEl.textContent = t(w.def.label);
+    if (w.unitEl) w.unitEl.textContent = w.def.unit ? t(w.def.unit) : '';
+    if (w.def.tip) w.rowEl.title = t(w.def.tip);
+    if (w.input) w.input.value = fmtNum(settings[key], w.def.dec);
+  }
+
+  renderStatus();
+  updateTotalsUI();
+  updateLayerLabelUI();
+  view2d.draw();
+
+  // Re-translate warnings from WASM without re-slicing
+  if (engineReady && lastSlice) {
+    callWorker('getWarnings', { english: lang === 'en' })
+      .then((ws) => {
+        if (lastSlice) {
+          lastSlice.warnings = ws;
+          updateWarningsUI();
+        }
+      })
+      .catch(() => {});
+  }
+}
+
+function applyTheme() {
+  root.dataset.theme = dark ? 'dark' : 'light';
+  localStorage.setItem('ss-theme', dark ? 'dark' : 'light');
+  $('btnTheme').classList.toggle('active', dark);
+  view2d.draw();
+  view3d.render();
+}
+
+function applyViewMode(mode) {
+  viewMode = mode;
+  viewsStage.classList.remove('mode-2d', 'mode-3d', 'mode-split');
+  viewsStage.classList.add(`mode-${mode}`);
+  document.querySelectorAll('[data-view-mode]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.viewMode === mode);
+  });
+  requestAnimationFrame(() => {
+    view2d.resize();
+    view3d.resize();
+  });
+}
+
+// ---- Totals, Layer Label & Warnings
+function updateTotalsUI() {
+  const st = lastSlice?.stats;
+  if (!st) {
+    timeVal.textContent = t('Druckzeit: –');
+    weightVal.textContent = t('Gewicht: –');
+    partsVal.textContent = '';
+    return;
+  }
+  const mins = Math.round(st.timeS / 60);
+  const h = Math.floor(mins / 60);
+  const m = String(mins % 60).padStart(2, '0');
+  timeVal.textContent = tf('Druckzeit: {0} h {1:00} min', h, m);
+  weightVal.textContent = tf('Gewicht: {0:0.0} g', fmtNum(st.grams, 1));
+  const pg = st.partGrams || [0, 0, 0, 0];
+  partsVal.textContent = tf(
+    'Wände {0:0.0} g · Rippen {1:0.0} g\nBoden/Deckel {2:0.0} g · Brim {3:0.0} g',
+    fmtNum(pg[0], 1), fmtNum(pg[1], 1), fmtNum(pg[2], 1), fmtNum(pg[3], 1)
+  ).replace('\n', ' · ');
+}
+
+function updateWarningsUI() {
+  const ws = lastSlice?.warnings || [];
+  if (ws.length === 0) {
+    warningsBar.classList.remove('visible');
+    warningsBar.innerHTML = '';
+    return;
+  }
+  warningsBar.classList.add('visible');
+  const ul = document.createElement('ul');
+  for (const w of ws) {
+    const li = document.createElement('li');
+    li.textContent = w;
+    ul.appendChild(li);
+  }
+  warningsBar.innerHTML = '';
+  warningsBar.appendChild(ul);
+}
+
+function updateLayerLabelUI(layerData) {
+  if (!lastSlice || lastSlice.layerCount === 0) {
+    layerLabel.textContent = '';
+    return;
+  }
+  const L = layerData || layerCache.get(currentLayerIdx);
+  if (!L) {
+    layerLabel.textContent = `${currentLayerIdx + 1}/${lastSlice.layerCount}`;
+    return;
+  }
+  const kindStr = L.spiral
+    ? tf('{0} Rippen', L.ribs)
+    : t(currentLayerIdx > lastSlice.layerCount / 2 ? 'Deckel' : 'Boden');
+  layerLabel.textContent = tf(
+    'Schicht {0}/{1} · Z {2:0.00} mm · {3}',
+    currentLayerIdx + 1,
+    lastSlice.layerCount,
+    fmtNum(L.z1, 2),
+    kindStr
+  );
+}
+
+async function selectLayer(idx) {
+  if (!lastSlice || lastSlice.layerCount === 0) return;
+  const clamped = Math.max(0, Math.min(lastSlice.layerCount - 1, idx | 0));
+  currentLayerIdx = clamped;
+  layerSlider.value = String(clamped);
+  view3d.setShowLayer(clamped);
+  updateButtons();
+
+  if (layerCache.has(clamped)) {
+    const L = layerCache.get(clamped);
+    view2d.setLayer(L);
+    updateLayerLabelUI(L);
+    return;
+  }
+
+  const seq = ++layerFetchSeq;
+  try {
+    const L = await callWorker('getLayer2D', { index: clamped });
+    if (seq !== layerFetchSeq) return;
+    if (layerCache.size > 80) layerCache.clear();
+    layerCache.set(clamped, L);
+    view2d.setLayer(L);
+    updateLayerLabelUI(L);
+  } catch (err) {
+    console.error('Layer fetch failed:', err);
+  }
+}
+
+// ---- Model Loading & Slicing
+async function loadModelBuffer(buffer, name) {
+  if (!engineReady || busy) return;
+  const lower = name.toLowerCase();
+  const isStep = lower.endsWith('.step') || lower.endsWith('.stp');
+  busy = true;
+  updateButtons();
+  warningsBar.classList.remove('visible');
+
+  try {
+    let info;
+    if (isStep) {
+      setStatus('STEP wird im Browser umgewandelt (Open CASCADE)…', [], true);
+      info = await callWorker('loadStep', { buffer, english: lang === 'en' }, [buffer]);
+    } else {
+      info = await callWorker('loadStl', { buffer, english: lang === 'en' }, [buffer]);
+    }
+    modelName = name;
+    modelLoaded = true;
+    lastModelSeq++;
+    document.title = `Seamless Slicer – ${name}`;
+    emptyCta.classList.add('hidden');
+    setStatus(
+      '{0}: {1:N0} Dreiecke, {2:0.#} × {3:0.#} × {4:0.#} mm',
+      [name, fmtInt(info.triCount), fmtDim(info.maxX - info.minX), fmtDim(info.maxY - info.minY), fmtDim(info.maxZ - info.minZ)],
+      false
+    );
+    busy = false;
+    await doSlice();
+  } catch (err) {
+    busy = false;
+    setStatus('Laden fehlgeschlagen.', [], false);
+    alert(`${t('Modell konnte nicht geladen werden:')}\n${err.message || err}`);
+    updateButtons();
+  }
+}
+
+async function loadFile(file) {
+  if (!file) return;
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.ini')) {
+    const txt = await file.text();
+    applyIniText(txt);
+    return;
+  }
+  const buf = await file.arrayBuffer();
+  await loadModelBuffer(buf, file.name);
+}
+
+async function loadSampleById(id) {
+  const sample = SAMPLES.find((s) => s.id === id);
+  if (!sample || !engineReady || busy) return;
+  if (sample.patch) {
+    for (const [k, v] of Object.entries(sample.patch)) {
+      if (k in settings) settings[k] = v;
+    }
+    syncSettingsToUI();
+    savePersistedSettings();
+  }
+  try {
+    setStatus('Slicen… {0} %', [0], true);
+    const res = await fetch(sample.file);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const buf = await res.arrayBuffer();
+    await loadModelBuffer(buf, sample.name);
+  } catch (err) {
+    setStatus('Laden fehlgeschlagen.', [], false);
+    alert(`${t('Modell konnte nicht geladen werden:')}\n${err.message || err}`);
+  } finally {
+    sampleSelect.value = '';
+  }
+}
+
+function requestSlice() {
+  if (!modelLoaded || !engineReady) return;
+  if (sliceTimer) clearTimeout(sliceTimer);
+  sliceTimer = setTimeout(() => {
+    sliceTimer = null;
+    doSlice();
+  }, 450);
+}
+
+async function doSlice() {
+  if (!modelLoaded || !engineReady) return;
+  if (busy) {
+    pendingSlice = true;
+    return;
+  }
+  busy = true;
+  updateButtons();
+  setStatus('Slicen… {0} %', [0], true);
+
+  const curSeq = lastModelSeq;
+  const settingsSnap = { ...settings };
+
+  try {
+    const res = await callWorker('slice', { settings: settingsSnap, english: lang === 'en' });
+    const isSameModel = lastSlice && lastSlice.layerCount > 0 && slicedModelSeq === curSeq;
+    const keepLayer = currentLayerIdx;
+
+    lastSlice = res;
+    slicedModelSeq = curSeq;
+    layerCache.clear();
+
+    const maxLayer = Math.max(0, res.layerCount - 1);
+    layerSlider.min = '0';
+    layerSlider.max = String(maxLayer);
+    const nextLayer = isSameModel
+      ? Math.min(maxLayer, keepLayer)
+      : Math.min(maxLayer, Math.max(0, Math.floor(res.layerCount * 0.4)));
+
+    view2d.setContext(
+      { bMinX: res.bMinX, bMaxX: res.bMaxX, bMinY: res.bMinY, bMaxY: res.bMaxY },
+      { BedX: settingsSnap.BedX, BedY: settingsSnap.BedY, LineW: settingsSnap.WallW, RibW: settingsSnap.RibW },
+      !isSameModel
+    );
+
+    if (res.vBuf && res.iBuf && res.mesh3d) {
+      view3d.setGeometry(
+        new Uint8Array(res.vBuf),
+        new Uint8Array(res.iBuf),
+        res.mesh3d.layerEnd,
+        { minX: res.minX, maxX: res.maxX, minY: res.minY, maxY: res.maxY, height: res.height },
+        settingsSnap.BedX,
+        settingsSnap.BedY,
+        !isSameModel
+      );
+    } else {
+      view3d.clear();
+    }
+
+    updateTotalsUI();
+    updateWarningsUI();
+    if (res.stats) {
+      setStatus('{0} – {1} Schichten · {2} Rippen je Richtung', [modelName, res.layerCount, res.ribsPerFamily], false);
+    } else {
+      setStatus(modelName, [], false);
+    }
+
+    if (res.layerCount > 0) {
+      await selectLayer(nextLayer);
+    } else {
+      view2d.clear();
+      updateLayerLabelUI();
+    }
+  } catch (err) {
+    setStatus('Fehler beim Slicen.', [], false);
+    alert(`${t('Fehler beim Slicen.')}\n${err.message || err}`);
+  } finally {
+    busy = false;
+    updateButtons();
+    if (pendingSlice) {
+      pendingSlice = false;
+      requestSlice();
+    }
+  }
+}
+
+// ---- G-code download
+async function saveGcode() {
+  if (!lastSlice || !lastSlice.hasGcode || busy) return;
+  try {
+    const gcode = await callWorker('getGcode');
+    const base = modelName.replace(/\.[^.]+$/, '') || 'model';
+    const filename = `${base}_seamless.gcode`;
+
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{ description: 'G-Code', accept: { 'text/plain': ['.gcode'] } }],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(gcode);
+        await writable.close();
+        setStatus('Gespeichert: {0}', [handle.name || filename], false);
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        // fallback to standard download
+      }
+    }
+
+    const blob = new Blob([gcode], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setStatus('Gespeichert: {0}', [filename], false);
+  } catch (err) {
+    alert(`${t('Fehler')}: ${err.message || err}`);
+  }
+}
+
+// ---- INI Import / Export / Reset
+function applyIniText(text) {
+  if (!defaultSettings) return;
+  const parsed = parseIniInto(text, settings);
+  settings = parsed.settings;
+  if (parsed.dark !== null) { dark = parsed.dark; applyTheme(); }
+  if (parsed.lang !== null) { lang = parsed.lang; localStorage.setItem('ss-lang', lang); }
+  if (parsed.collapsed !== null) collapsed = parsed.collapsed;
+  syncSettingsToUI();
+  refreshLanguageUI();
+  savePersistedSettings();
+  setStatus('INI geladen.', [], false);
+  requestSlice();
+}
+
+function exportIni() {
+  if (!settings) return;
+  const text = settingsToIni(settings, dark, lang, collapsed);
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'SeamlessSlicer.ini';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// ---- Event Wiring
+function bindUIEvents() {
+  btnOpen.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files?.[0];
+    fileInput.value = '';
+    if (f) loadFile(f);
+  });
+  btnSave.addEventListener('click', saveGcode);
+
+  sampleSelect.addEventListener('change', () => {
+    if (sampleSelect.value) loadSampleById(sampleSelect.value);
+  });
+
+  document.querySelectorAll('[data-sample-id]').forEach((btn) => {
+    btn.addEventListener('click', () => loadSampleById(btn.dataset.sampleId));
+  });
+
+  // Tabs
+  document.querySelectorAll('[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-page').forEach((p) => p.classList.toggle('active', p.id === target));
+    });
+  });
+
+  startGEl.addEventListener('input', () => {
+    if (!settings) return;
+    settings.StartG = startGEl.value.replace(/\r\n/g, '\n');
+    savePersistedSettings();
+    requestSlice();
+  });
+  endGEl.addEventListener('input', () => {
+    if (!settings) return;
+    settings.EndG = endGEl.value.replace(/\r\n/g, '\n');
+    savePersistedSettings();
+    requestSlice();
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    if (!defaultSettings || !confirm(t('Einstellungen zurücksetzen?'))) return;
+    settings = { ...defaultSettings };
+    collapsed = new Set(DEFAULT_COLLAPSED);
+    syncSettingsToUI();
+    savePersistedSettings();
+    requestSlice();
+  });
+
+  $('btnImportIni').addEventListener('click', () => iniInput.click());
+  iniInput.addEventListener('change', async () => {
+    const f = iniInput.files?.[0];
+    iniInput.value = '';
+    if (f) applyIniText(await f.text());
+  });
+  $('btnExportIni').addEventListener('click', exportIni);
+
+  // Layer slider & steppers
+  layerSlider.addEventListener('input', () => selectLayer(Number(layerSlider.value)));
+  btnPrevLayer.addEventListener('click', () => selectLayer(currentLayerIdx - 1));
+  btnNextLayer.addEventListener('click', () => selectLayer(currentLayerIdx + 1));
+
+  // Theme & language
+  $('btnTheme').addEventListener('click', () => {
+    dark = !dark;
+    applyTheme();
+  });
+  document.querySelectorAll('[data-lang-btn]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (lang === b.dataset.langBtn) return;
+      lang = b.dataset.langBtn;
+      localStorage.setItem('ss-lang', lang);
+      refreshLanguageUI();
+    });
+  });
+
+  // View modes & 3D presets
+  document.querySelectorAll('[data-view-mode]').forEach((b) => {
+    b.addEventListener('click', () => applyViewMode(b.dataset.viewMode));
+  });
+  document.querySelectorAll('[data-preset]').forEach((b) => {
+    b.addEventListener('click', () => view3d.setViewPreset(Number(b.dataset.preset)));
+  });
+
+  // Mobile sidebar toggle
+  $('btnSidebarToggle').addEventListener('click', () => {
+    sidebarEl.classList.toggle('open');
+  });
+
+  // Keyboard shortcuts (Orca-style: Arrows = layers, Shift = x10, 0-6 = 3D view presets)
+  window.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement?.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].includes(e.key)) {
+      if (!lastSlice || lastSlice.layerCount === 0) return;
+      e.preventDefault();
+      let d = (e.key === 'ArrowUp' || e.key === 'ArrowRight') ? 1 : -1;
+      if (e.shiftKey) d *= 10;
+      selectLayer(currentLayerIdx + d);
+      return;
+    }
+
+    if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key >= '0' && e.key <= '6') {
+      e.preventDefault();
+      view3d.setViewPreset(Number(e.key));
+    }
+  });
+
+  // Global drag & drop
+  let dragDepth = 0;
+  window.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    dragDepth++;
+    dropOverlay.classList.add('active');
+  });
+  window.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropOverlay.classList.remove('active');
+  });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    dropOverlay.classList.remove('active');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) loadFile(f);
+  });
+
+  // Resize observer
+  const ro = new ResizeObserver(() => {
+    view2d.resize();
+    view3d.resize();
+  });
+  ro.observe(viewsStage);
+}
+
+// ---- Boot
+async function boot() {
+  applyTheme();
+  applyViewMode(viewMode);
+  bindUIEvents();
+  updateButtons();
+  refreshLanguageUI();
+
+  initWorker();
+  try {
+    const { defaults, translations } = await callWorker('init');
+    dictEn = { ...translations, ...WEB_L10N_EN };
+    defaultSettings = defaults;
+    loadPersistedSettings();
+    buildSettingsUI();
+    view3d.setBed(settings.BedX, settings.BedY);
+    engineReady = true;
+    setStatus('Bereit – STL- oder STEP-Datei hierher ziehen, öffnen oder Beispielmodell wählen.', [], false);
+    updateButtons();
+    refreshLanguageUI();
+  } catch (err) {
+    setStatus('Laden fehlgeschlagen.', [], false);
+    console.error('Failed to boot WASM engine:', err);
+  }
+}
+
+boot();

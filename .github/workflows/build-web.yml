@@ -1,0 +1,56 @@
+name: Build WebAssembly Slicer
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/Slicer.cs'
+      - 'src/Lang.cs'
+      - 'web/wasm/**'
+      - '.github/workflows/build-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install wasm-tools workload
+        run: dotnet workload install wasm-tools
+
+      - name: Publish AOT WebAssembly slicer core
+        run: dotnet publish web/wasm/SeamlessSlicerWasm.csproj -c Release -o web/wasm/out
+
+      - name: Copy _framework assets into docs/_framework
+        run: |
+          mkdir -p docs/_framework
+          rm -f docs/_framework/*
+          cp web/wasm/out/wwwroot/_framework/*.js docs/_framework/
+          cp web/wasm/out/wwwroot/_framework/*.wasm docs/_framework/
+          ls -lh docs/_framework/
+
+      - name: Commit updated WebAssembly bundle if changed
+        run: |
+          if [ -n "$(git status --porcelain docs/_framework)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/_framework
+            git commit -m "chore: rebuild WebAssembly slicer core"
+            git push
+          else
+            echo "No changes in docs/_framework"
+          fi

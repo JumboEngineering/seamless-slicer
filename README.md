@@ -2,7 +2,7 @@
 <h1 align="center">Seamless Slicer</h1>
 <p align="center"><b>Vasenmodus mit Kreuzrippen</b> – ein Pfad, keine Naht, innen ein Rautenfachwerk.<br>
 <sub>Windows 10/11 · keine Installation · STL &amp; STEP · Deutsch/English</sub></p>
-<p align="center"><a href="../../releases/latest/download/SeamlessSlicer.exe"><b>Download für Windows</b></a> · <a href="https://jumboengineering.github.io/seamless-slicer/">Projektseite</a> · <a href="#benutzen">Anleitung</a> · <a href="#neu-bauen">Selbst bauen</a> · <a href="../../issues/new/choose">Idee oder Fehler melden</a></p>
+<p align="center"><a href="../../releases/latest/download/SeamlessSlicer.exe"><b>Download für Windows</b></a> · <a href="https://seamlessslicer.com/">Projektseite</a> · <a href="#benutzen">Anleitung</a> · <a href="#neu-bauen">Selbst bauen</a> · <a href="../../issues/new/choose">Idee oder Fehler melden</a></p>
 
 ![Echte Druckbahnen aus dem Slicer: Flügelprofil mit Holmrohr-Loch und Leichtbau-Rippen, Haut aufgeschnitten – innen ein Rautenfachwerk aus Rippen](docs/img/hero.jpg)
 

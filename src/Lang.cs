@@ -19,6 +19,8 @@ namespace SeamlessSlicer
         /// <summary>Formatierter Text (deutsche Vorlage mit {0}, {1}, … als Schlüssel)</summary>
         public static string F(string deFormat, params object[] args) { return string.Format(T(deFormat), args); }
 
+        public static IEnumerable<KeyValuePair<string, string>> Entries { get { return Map; } }
+
         static readonly Dictionary<string, string> Map = new Dictionary<string, string>
         {
             // ---- Einstellungen

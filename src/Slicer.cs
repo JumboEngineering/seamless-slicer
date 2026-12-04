@@ -123,7 +123,11 @@ namespace SeamlessSlicer
 
         public static Mesh Load(string path)
         {
-            byte[] data = File.ReadAllBytes(path);
+            return Load(File.ReadAllBytes(path));
+        }
+
+        public static Mesh Load(byte[] data)
+        {
             var m = new Mesh();
             bool binary = false;
             if (data.Length >= 84)
@@ -154,6 +158,24 @@ namespace SeamlessSlicer
                     i += 3; c++;
                     if (c == 3) { m.AddTri(v); c = 0; }
                 }
+            }
+            m.map = null;
+            if (m.T.Count == 0) throw new Exception(L10n.T("Die STL-Datei enthält keine Dreiecke."));
+            m.ComputeBounds();
+            return m;
+        }
+
+        /// <summary>Erzeugt ein Netz aus flachen Dreiecks-Koordinaten [x0,y0,z0, x1,y1,z1, x2,y2,z2, ...] (z. B. STEP im Browser)</summary>
+        public static Mesh FromTriangles(float[] xyz)
+        {
+            var m = new Mesh();
+            var v = new double[9];
+            int n = xyz == null ? 0 : xyz.Length / 9;
+            for (int i = 0; i < n; i++)
+            {
+                int o = i * 9;
+                for (int j = 0; j < 9; j++) v[j] = xyz[o + j];
+                m.AddTri(v);
             }
             m.map = null;
             if (m.T.Count == 0) throw new Exception(L10n.T("Die STL-Datei enthält keine Dreiecke."));
