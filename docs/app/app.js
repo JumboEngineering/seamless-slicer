@@ -33,15 +33,16 @@ const THEMES = {
 };
 
 const SAMPLES = [
-  { id: 'wing', file: 'samples/wing.stl?v=2', name: 'Tragflaeche.stl', label: 'Tragfläche (Schalenmodus)', patch: { Shell: 1, ShellHoleCut: 1, WallW: 0.5, RibW: 0.4, RibSpacing: 15, RibDepth: 4, BottomLayers: 3 } },
-  { id: 'tropfen', file: 'samples/tropfen-hohl.stl', name: 'Tropfen_hohl.stl', label: 'Hohler Tropfen (Innenwand)', patch: { Shell: 0, RibDepth: 5, RibSpacing: 12, InnerRibs: 1, BottomLayers: 3 } },
+  { id: 'wing', file: 'samples/wing.stl?v=3', name: 'Foil_mit_Loch.stl', label: 'Tragfläche (Schalenmodus)', initialLayerPct: 0.2, patch: { Shell: 1, ShellHoleCut: 1, WallW: 0.6, RibW: 0.4, RibSpacing: 22, RibDepth: 4, ShellLight: 80, ShellMinDepth: 0.4, ShellMidLink: 1, BottomLayers: 3 } },
+  { id: 'tropfen', file: 'samples/tropfen-hohl.stl', name: 'Tropfen_hohl.stl', label: 'Hohler Tropfen (Innenwand)', patch: { Shell: 0, RibDepth: 5, RibSpacing: 12, InnerRibs: 1, NearGap: 0, BottomLayers: 3 } },
   { id: 'sechseck', file: 'samples/sechseck.stl', name: 'Sechseck.stl', label: 'Sechseck mit Loch (Ring-Modus)', patch: { Shell: 1, ShellHoleCut: 0, RibSpacing: 15, RibDepth: 4, BottomLayers: 3 } },
-  { id: 'vase', file: 'samples/vase-wellen.stl', name: 'Vase_Wellen.stl', label: 'Wellenvase (Innenwand)', patch: { Shell: 0, InnerRibs: 1, RibDepth: 4, RibSpacing: 15, BottomLayers: 10 } },
+  { id: 'vase', file: 'samples/vase-wellen.stl', name: 'Vase_Wellen.stl', label: 'Wellenvase (Schalenmodus)', patch: { Shell: 1, ShellHoleCut: 0, InnerRibs: 1, RibDepth: 4, RibSpacing: 15, BottomLayers: 10 } },
 ];
 
 const SAMPLE_RESET_KEYS = [
-  'Scale', 'IslandBridge', 'RibDepth', 'RibSpacing', 'InnerRibs',
-  'Shell', 'ShellHoleCut', 'ShellLight', 'WallW', 'RibW', 'BottomLayers', 'TopLayers',
+  'Scale', 'IslandBridge', 'RibDepth', 'RibSpacing', 'InnerRibs', 'NearGap',
+  'Shell', 'ShellHoleCut', 'ShellLight', 'ShellMinDepth', 'ShellMidLink',
+  'WallW', 'RibW', 'BottomLayers', 'TopLayers',
 ];
 
 // ---- DOM references
@@ -93,6 +94,7 @@ let modelLoaded = false;
 let lastSlice = null;
 let lastModelSeq = 0;
 let slicedModelSeq = -1;
+let nextModelLayerPct = 0.4;
 let currentLayerIdx = 0;
 let layerFetchSeq = 0;
 let layerCache = new Map();
@@ -636,12 +638,14 @@ async function loadFile(file) {
     return;
   }
   const buf = await file.arrayBuffer();
+  nextModelLayerPct = 0.4;
   await loadModelBuffer(buf, file.name);
 }
 
 async function loadSampleById(id) {
   const sample = SAMPLES.find((s) => s.id === id);
   if (!sample || !engineReady || busy) return;
+  nextModelLayerPct = sample.initialLayerPct ?? 0.4;
   if (defaultSettings) {
     for (const k of SAMPLE_RESET_KEYS) {
       if (k in defaultSettings) settings[k] = defaultSettings[k];
@@ -704,7 +708,7 @@ async function doSlice() {
     layerSlider.max = String(maxLayer);
     const nextLayer = isSameModel
       ? Math.min(maxLayer, keepLayer)
-      : Math.min(maxLayer, Math.max(0, Math.floor(res.layerCount * 0.4)));
+      : Math.min(maxLayer, Math.max(0, Math.floor(res.layerCount * nextModelLayerPct)));
 
     view2d.setContext(
       { bMinX: res.bMinX, bMaxX: res.bMaxX, bMinY: res.bMinY, bMaxY: res.bMaxY },

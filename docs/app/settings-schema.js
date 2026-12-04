@@ -87,7 +87,7 @@ export const WEB_L10N_EN = {
   'Beispielmodell…': 'Sample model…',
   'Hohler Tropfen (Innenwand)': 'Hollow teardrop (inner wall)',
   'Sechseck mit Loch (Ring-Modus)': 'Hexagon with hole (ring mode)',
-  'Wellenvase (Innenwand)': 'Wavy vase (inner wall)',
+  'Wellenvase (Schalenmodus)': 'Wavy vase (shell mode)',
   'Tragfläche (Schalenmodus)': 'Wing section (shell mode)',
   'Info & Windows .exe': 'Info & Windows .exe',
   'Impressum': 'Imprint',
