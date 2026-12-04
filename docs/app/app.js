@@ -1071,9 +1071,13 @@ function bindUIEvents() {
     b.addEventListener('click', () => view3d.setViewPreset(Number(b.dataset.preset)));
   });
 
-  // Mobile sidebar toggle
-  $('btnSidebarToggle').addEventListener('click', () => {
+  // Mobile sidebar toggle (+ close when tapping views area)
+  const btnSidebarToggle = $('btnSidebarToggle');
+  btnSidebarToggle.addEventListener('click', () => {
     sidebarEl.classList.toggle('open');
+  });
+  viewsStage.addEventListener('pointerdown', () => {
+    if (sidebarEl.classList.contains('open')) sidebarEl.classList.remove('open');
   });
 
   // Keyboard shortcuts (Orca-style: Arrows = layers, Shift = x10, 0-6 = 3D view presets)
@@ -1125,12 +1129,19 @@ function bindUIEvents() {
     if (f) loadFile(f);
   });
 
-  // Resize observer
+  // Resize observer (views + dynamic topbar height for mobile drawer)
+  const topbarEl = document.querySelector('.topbar');
+  const syncTopbarH = () => {
+    if (topbarEl) root.style.setProperty('--topbar-h', `${Math.ceil(topbarEl.getBoundingClientRect().height)}px`);
+  };
+  syncTopbarH();
   const ro = new ResizeObserver(() => {
+    syncTopbarH();
     view2d.resize();
     view3d.resize();
   });
   ro.observe(viewsStage);
+  if (topbarEl) ro.observe(topbarEl);
 }
 
 // ---- Boot
