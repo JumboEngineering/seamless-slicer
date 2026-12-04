@@ -36,7 +36,7 @@ const SAMPLES = [
   { id: 'wing', file: 'samples/wing.stl?v=3', name: 'Foil_mit_Loch.stl', label: 'Tragfläche (Schalenmodus)', initialLayerPct: 0.2, patch: { Shell: 1, ShellHoleCut: 1, WallW: 0.6, RibW: 0.4, RibSpacing: 22, RibDepth: 4, ShellGrowAngle: 50, ShellLight: 100, ShellMinDepth: 2.0, ShellMidLink: 0, BottomLayers: 3 } },
   { id: 'tropfen', file: 'samples/tropfen-hohl.stl', name: 'Tropfen_hohl.stl', label: 'Hohler Tropfen (Innenwand)', patch: { Shell: 0, RibDepth: 5, RibSpacing: 12, InnerRibs: 1, NearGap: 0, BottomLayers: 3 } },
   { id: 'sechseck', file: 'samples/sechseck.stl', name: 'Sechseck.stl', label: 'Sechseck mit Loch (Ring-Modus)', patch: { Shell: 1, ShellHoleCut: 0, RibSpacing: 15, RibDepth: 4, BottomLayers: 3 } },
-  { id: 'vase', file: 'samples/vase-wellen.stl', name: 'Vase_Wellen.stl', label: 'Wellenvase (Schalenmodus)', patch: { Shell: 1, ShellHoleCut: 0, InnerRibs: 1, RibDepth: 4, RibSpacing: 15, BottomLayers: 10 } },
+  { id: 'vase', file: 'samples/vase-wellen.stl', name: 'Vase_Wellen.stl', label: 'Wellenvase (Schalenmodus)', patch: { Shell: 1, ShellHoleCut: 0, InnerRibs: 1, RibDepth: 4, RibSpacing: 15, BottomLayers: 10, TopLayers: 5 } },
 ];
 
 const SAMPLE_RESET_KEYS = [
