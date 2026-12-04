@@ -33,10 +33,15 @@ const THEMES = {
 };
 
 const SAMPLES = [
-  { id: 'wing', file: 'samples/wing.stl', name: 'wing.stl', label: 'Tragfläche (Schalenmodus)', patch: { Shell: 1, ShellHoleCut: 1, LineW: 0.5, WallW: 0.5, RibW: 0.4, RibSpacing: 15, RibDepth: 4 } },
-  { id: 'tropfen', file: 'samples/tropfen-hohl.stl', name: 'Tropfen_hohl.stl', label: 'Hohler Tropfen (Innenwand)', patch: { Shell: 0, RibDepth: 4, RibSpacing: 12, InnerRibs: 1 } },
-  { id: 'sechseck', file: 'samples/sechseck.stl', name: 'Sechseck.stl', label: 'Sechseck mit Loch (Ring-Modus)', patch: { Shell: 1, ShellHoleCut: 0, RibSpacing: 15, RibDepth: 4 } },
-  { id: 'tuerme', file: 'samples/zwei-tuerme.stl', name: 'Zwei_Tuerme.stl', label: 'Zwei Türme (Opferbrücke)', patch: { Shell: 0, IslandBridge: 1, RibDepth: 4, RibSpacing: 14 } },
+  { id: 'wing', file: 'samples/wing.stl?v=2', name: 'Tragflaeche.stl', label: 'Tragfläche (Schalenmodus)', patch: { Shell: 1, ShellHoleCut: 1, WallW: 0.5, RibW: 0.4, RibSpacing: 15, RibDepth: 4, BottomLayers: 3 } },
+  { id: 'tropfen', file: 'samples/tropfen-hohl.stl', name: 'Tropfen_hohl.stl', label: 'Hohler Tropfen (Innenwand)', patch: { Shell: 0, RibDepth: 5, RibSpacing: 12, InnerRibs: 1, BottomLayers: 3 } },
+  { id: 'sechseck', file: 'samples/sechseck.stl', name: 'Sechseck.stl', label: 'Sechseck mit Loch (Ring-Modus)', patch: { Shell: 1, ShellHoleCut: 0, RibSpacing: 15, RibDepth: 4, BottomLayers: 3 } },
+  { id: 'vase', file: 'samples/vase-wellen.stl', name: 'Vase_Wellen.stl', label: 'Wellenvase (Innenwand)', patch: { Shell: 0, InnerRibs: 1, RibDepth: 4, RibSpacing: 15, BottomLayers: 10 } },
+];
+
+const SAMPLE_RESET_KEYS = [
+  'Scale', 'IslandBridge', 'RibDepth', 'RibSpacing', 'InnerRibs',
+  'Shell', 'ShellHoleCut', 'ShellLight', 'WallW', 'RibW', 'BottomLayers', 'TopLayers',
 ];
 
 // ---- DOM references
@@ -637,13 +642,18 @@ async function loadFile(file) {
 async function loadSampleById(id) {
   const sample = SAMPLES.find((s) => s.id === id);
   if (!sample || !engineReady || busy) return;
+  if (defaultSettings) {
+    for (const k of SAMPLE_RESET_KEYS) {
+      if (k in defaultSettings) settings[k] = defaultSettings[k];
+    }
+  }
   if (sample.patch) {
     for (const [k, v] of Object.entries(sample.patch)) {
       if (k in settings) settings[k] = v;
     }
-    syncSettingsToUI();
-    savePersistedSettings();
   }
+  syncSettingsToUI();
+  savePersistedSettings();
   try {
     setStatus('Slicen… {0} %', [0], true);
     const res = await fetch(sample.file);
