@@ -8,14 +8,14 @@ import {
   WEB_L10N_EN,
   settingsToIni,
   parseIniInto,
-} from './settings-schema.js?v=12';
-import { LayerView2D } from './view2d.js?v=12';
-import { GcodeView3D } from './view3d.js?v=12';
+} from './settings-schema.js?v=14';
+import { LayerView2D } from './view2d.js?v=14';
+import { GcodeView3D } from './view3d.js?v=14';
 import {
   saveBambuTemplateToDb,
   loadBambuTemplateFromDb,
   clearBambuTemplateFromDb,
-} from './bambu-store.js?v=12';
+} from './bambu-store.js?v=14';
 
 const THEMES = {
   light: {
@@ -181,7 +181,7 @@ function callWorker(cmd, payload = {}, transfers = []) {
 }
 
 function initWorker() {
-  worker = new Worker('./app/worker.js?v=5', { type: 'module' });
+  worker = new Worker('./app/worker.js?v=7', { type: 'module' });
   worker.onmessage = (ev) => {
     const msg = ev.data;
     if (msg.type === 'progress') {
@@ -262,14 +262,9 @@ function syncBambuControls() {
   if (modalBambuMatRow) modalBambuMatRow.hidden = !isPreset;
 
   const wPlate = fieldWidgets.get('BambuPlate');
-  const wMat = fieldWidgets.get('BambuMaterial');
   if (wPlate) {
     wPlate.rowEl.classList.toggle('field-disabled', !isPreset);
     if (wPlate.sel) wPlate.sel.disabled = !isPreset;
-  }
-  if (wMat) {
-    wMat.rowEl.classList.toggle('field-disabled', !isPreset);
-    if (wMat.sel) wMat.sel.disabled = !isPreset;
   }
 }
 
@@ -853,7 +848,12 @@ function applyBambuMaterialSelection(val) {
   if (!settings) return;
   settings.BambuMaterial = val;
   const mat = BAMBU_MATERIALS.find((m) => m.value === val);
-  if (mat && mat.density) settings.Density = mat.density;
+  if (mat) {
+    if (typeof mat.density === 'number') settings.Density = mat.density;
+    if (typeof mat.nozzleT === 'number') settings.NozzleT = mat.nozzleT;
+    if (typeof mat.bedT === 'number') settings.BedT = mat.bedT;
+    if (typeof mat.flow === 'number') settings.Flow = mat.flow;
+  }
   syncSettingsToUI();
   savePersistedSettings();
   updateButtons();

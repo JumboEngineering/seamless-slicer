@@ -41,6 +41,10 @@ namespace SeamlessSlicer.Wasm
         {
             switch ((mat ?? "PLA").Trim().ToUpperInvariant())
             {
+                case "LW-PLA":
+                case "LWPLA":
+                case "PLA-AERO":
+                    return new MaterialSpec { Type = "PLA", FlushTemp = 240, MaxFlow = 12, FlushFlow = 10, VitrTemp = 55, ChamberTemp = 0, RangeHigh = 260, RangeLow = 210, Density = 1.24 };
                 case "PETG":
                     return new MaterialSpec { Type = "PETG", FlushTemp = 255, MaxFlow = 13, FlushFlow = 12, VitrTemp = 70, ChamberTemp = 0, RangeHigh = 270, RangeLow = 220, Density = 1.27 };
                 case "ABS":
@@ -445,6 +449,7 @@ namespace SeamlessSlicer.Wasm
 
             // Scalar variables
             ctx.Vars["initial_extruder"] = Val.OfNum(0);
+            ctx.Vars["current_extruder"] = Val.OfNum(0);
             ctx.Vars["initial_no_support_extruder"] = Val.OfNum(0);
             ctx.Vars["initial_filament_id"] = Val.OfNum(0);
             ctx.Vars["initial_no_support_filament_id"] = Val.OfNum(0);
@@ -470,11 +475,15 @@ namespace SeamlessSlicer.Wasm
             ctx.Vars["cooling_filter_enabled"] = Val.OfBool(false);
             ctx.Vars["hold_chamber_temp_for_flat_print"] = Val.OfBool(false);
             ctx.Vars["long_retraction_when_ec"] = Val.OfBool(false);
+            ctx.Vars["enable_prime_tower"] = Val.OfBool(false);
             ctx.Vars["retraction_distance_when_ec"] = Val.OfNum(0);
             ctx.Vars["has_tpu_in_first_layer"] = Val.OfBool(mat.Type == "TPU");
 
             // Indexed array variables
             ctx.Arrays["filament_type"] = _ => Val.OfStr(mat.Type);
+            ctx.Arrays["filament_ids"] = _ => Val.OfStr("GFL99");
+            ctx.Arrays["filament_diameter"] = _ => Val.OfNum(s.FilDia);
+            ctx.Arrays["fins_extrude_safe_temp"] = _ => Val.OfNum(0);
             ctx.Arrays["bed_temperature"] = _ => Val.OfNum(s.BedT);
             ctx.Arrays["bed_temperature_initial_layer"] = _ => Val.OfNum(s.BedT);
             ctx.Arrays["nozzle_temperature"] = _ => Val.OfNum(s.NozzleT);
@@ -540,7 +549,7 @@ namespace SeamlessSlicer.Wasm
             return
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                 "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\" xmlns:slic3rpe=\"http://schemas.slic3r.org/3mf/2017/06\" xmlns:p=\"http://schemas.microsoft.com/3dmanufacturing/production/2015/06\" requiredextensions=\"p\">\n" +
-                " <metadata name=\"Application\">BambuStudio-02.00.00.00</metadata>\n" +
+                " <metadata name=\"Application\">BambuStudio-01.07.07.89</metadata>\n" +
                 " <metadata name=\"BambuStudio:3mfVersion\">1</metadata>\n" +
                 " <metadata name=\"Title\">SeamlessSlicer</metadata>\n" +
                 " <resources>\n" +
@@ -645,7 +654,7 @@ namespace SeamlessSlicer.Wasm
                 "<config>\n" +
                 "  <header>\n" +
                 "    <header_item key=\"X-BBL-Client-Type\" value=\"slicer\"/>\n" +
-                "    <header_item key=\"X-BBL-Client-Version\" value=\"02.00.00.00\"/>\n" +
+                "    <header_item key=\"X-BBL-Client-Version\" value=\"01.07.07.89\"/>\n" +
                 "  </header>\n" +
                 "  <plate>\n" +
                 "    <metadata key=\"index\" value=\"1\"/>\n" +
@@ -714,8 +723,13 @@ namespace SeamlessSlicer.Wasm
                 using (var w = new Utf8JsonWriter(ms, new JsonWriterOptions { Indented = true }))
                 {
                     w.WriteStartObject();
+                    w.WriteString("from", "project");
                     w.WriteString("curr_bed_type", currBedType);
                     w.WriteString("default_acceleration", ((int)Math.Round(s.Accel > 0 ? s.Accel : 10000)).ToString(Inv));
+                    w.WritePropertyName("different_settings_to_system");
+                    w.WriteStartArray();
+                    w.WriteStringValue(""); w.WriteStringValue(""); w.WriteStringValue("");
+                    w.WriteEndArray();
                     w.WritePropertyName("bed_exclude_area");
                     w.WriteStartArray();
                     if (prof.BedExcludeArea != null)
@@ -746,10 +760,13 @@ namespace SeamlessSlicer.Wasm
                     WriteSingleArr("hot_plate_temp_initial_layer", bedTStr);
                     WriteSingleArr("textured_plate_temp", bedTStr);
                     WriteSingleArr("textured_plate_temp_initial_layer", bedTStr);
+                    WriteSingleArr("extruder_colour", "");
                     WriteSingleArr("filament_colour", "#00AE42");
                     WriteSingleArr("filament_density", F2(s.Density > 0.2 ? s.Density : mat.Density));
                     WriteSingleArr("filament_diameter", F2(s.FilDia));
+                    WriteSingleArr("filament_ids", "GFL99");
                     WriteSingleArr("filament_max_volumetric_speed", F2(s.MaxFlow > 0 ? s.MaxFlow : mat.MaxFlow));
+                    WriteSingleArr("filament_settings_id", "Generic " + mat.Type);
                     WriteSingleArr("filament_type", mat.Type);
                     WriteSingleArr("nozzle_temperature", nozTStr);
                     WriteSingleArr("nozzle_temperature_initial_layer", nozTStr);
@@ -768,6 +785,7 @@ namespace SeamlessSlicer.Wasm
                     w.WriteString("nozzle_type", prof.NozzleType);
                     w.WriteString("outer_wall_line_width", F2(s.LineW));
                     w.WriteString("print_sequence", "by layer");
+                    w.WriteString("print_settings_id", "0.20mm Standard @BBL X1C");
                     w.WritePropertyName("printable_area");
                     w.WriteStartArray();
                     w.WriteStringValue("0x0");
@@ -781,7 +799,9 @@ namespace SeamlessSlicer.Wasm
                     w.WriteString("printer_technology", "FFF");
                     w.WriteString("printer_variant", nozStr);
                     w.WriteString("spiral_mode", "1");
-                    w.WriteString("version", "02.00.00.00");
+                    w.WriteString("timelapse_type", "0");
+                    w.WriteString("use_relative_e_distances", "1");
+                    w.WriteString("version", "01.07.07.89");
                     w.WriteString("wall_loops", "1");
                     w.WriteEndObject();
                 }
@@ -861,7 +881,7 @@ namespace SeamlessSlicer.Wasm
 
             var g = new StringBuilder(body.Length + startGcode.Length + endGcode.Length + 4096);
             g.Append("; HEADER_BLOCK_START\n");
-            g.Append("; BambuStudio 02.00.00.00\n");
+            g.Append("; BambuStudio 01.07.07.89\n");
             g.Append("; generated by Seamless Slicer\n");
             g.Append("; model printing time: ").Append(printDur).Append("; total estimated time: ").Append(totalDur).Append('\n');
             g.Append("; total layer number: ").Append(r.Layers.Count).Append('\n');

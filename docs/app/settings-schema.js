@@ -11,6 +11,7 @@ export const BAMBU_PRINTERS = [
   { value: 'x1e',    label: 'Bambu Lab X1E',            short: 'X1E',     bedX: 256, bedY: 256, bedZ: 256 },
   { value: 'h2s',    label: 'Bambu Lab H2S',            short: 'H2S',     bedX: 340, bedY: 320, bedZ: 340 },
   { value: 'h2d',    label: 'Bambu Lab H2D',            short: 'H2D',     bedX: 350, bedY: 320, bedZ: 325 },
+  { value: 'h3c',    label: 'Bambu Lab H3C',            short: 'H3C',     bedX: 330, bedY: 320, bedZ: 325 },
   { value: 'custom', label: 'Eigene Vorlage (.gcode.3mf)…', short: 'Vorlage' },
 ];
 
@@ -22,11 +23,12 @@ export const BAMBU_PLATES = [
 ];
 
 export const BAMBU_MATERIALS = [
-  { value: 'PLA',  label: 'PLA',  density: 1.24 },
-  { value: 'PETG', label: 'PETG', density: 1.27 },
-  { value: 'ABS',  label: 'ABS',  density: 1.04 },
-  { value: 'ASA',  label: 'ASA',  density: 1.07 },
-  { value: 'TPU',  label: 'TPU',  density: 1.21 },
+  { value: 'PLA',    label: 'PLA',    density: 1.24, nozzleT: 215, bedT: 60,  flow: 100 },
+  { value: 'LW-PLA', label: 'LW-PLA', density: 1.24, nozzleT: 240, bedT: 60,  flow: 50  },
+  { value: 'PETG',   label: 'PETG',   density: 1.27, nozzleT: 245, bedT: 75,  flow: 100 },
+  { value: 'ABS',    label: 'ABS',    density: 1.04, nozzleT: 260, bedT: 100, flow: 100 },
+  { value: 'ASA',    label: 'ASA',    density: 1.07, nozzleT: 260, bedT: 100, flow: 100 },
+  { value: 'TPU',    label: 'TPU',    density: 1.21, nozzleT: 225, bedT: 40,  flow: 100 },
 ];
 
 export const SETTINGS_SCHEMA = [
@@ -87,7 +89,7 @@ export const SETTINGS_SCHEMA = [
   { type: 'cat', key: 'Drucker', label: 'Drucker' },
   { type: 'select', key: 'BambuPrinter', label: 'Bambu-Drucker', options: BAMBU_PRINTERS, tip: 'Wählt ein eingebautes Bambu-Lab-Profil für direkten .gcode.3mf-Export (oder eigene Vorlage)' },
   { type: 'select', key: 'BambuPlate', label: 'Bauplatte', options: BAMBU_PLATES, tip: 'Bauplatte für Bambu-Start-G-Code (z. B. Z-Offset bei Textured PEI)' },
-  { type: 'select', key: 'BambuMaterial', label: 'Material', options: BAMBU_MATERIALS, tip: 'Filamenttyp für Bambu AMS & Lüftersteuerung (aktualisiert Materialdichte)' },
+  { type: 'select', key: 'BambuMaterial', label: 'Material', options: BAMBU_MATERIALS, tip: 'Filamenttyp – setzt generische Temperaturen, Fluss (LW-PLA: 50 %), Materialdichte sowie Bambu-AMS- & Lüfterprofil' },
   { type: 'num', key: 'NozzleDia', label: 'Düsen-Ø', unit: 'mm', tip: 'Wird in den G-Code-Kopf geschrieben (z. B. für Drucker-Display / Düsenprüfung)', min: 0.1, max: 2.0, dec: 2, inc: 0.05 },
   { type: 'num', key: 'FilDia', label: 'Filament-Ø', unit: 'mm', min: 1, max: 3, dec: 2, inc: 0.01 },
   { type: 'num', key: 'Density', label: 'Materialdichte', unit: 'g/cm³', tip: 'PLA 1,24', min: 0.5, max: 3, dec: 2, inc: 0.01 },
@@ -137,7 +139,7 @@ export const WEB_L10N_EN = {
   'Drucker wählen – direkt druckbereit für Bambu Studio (WLAN & AMS):': 'Select your printer – ready to print in Bambu Studio (Wi-Fi & AMS):',
   'Wählt ein eingebautes Bambu-Lab-Profil für direkten .gcode.3mf-Export (oder eigene Vorlage)': 'Selects a built-in Bambu Lab profile for direct .gcode.3mf export (or custom template)',
   'Bauplatte für Bambu-Start-G-Code (z. B. Z-Offset bei Textured PEI)': 'Build plate for Bambu start G-code (e.g. Z-offset on Textured PEI)',
-  'Filamenttyp für Bambu AMS & Lüftersteuerung (aktualisiert Materialdichte)': 'Filament type for Bambu AMS & fan control (updates density)',
+  'Filamenttyp – setzt generische Temperaturen, Fluss (LW-PLA: 50 %), Materialdichte sowie Bambu-AMS- & Lüfterprofil': 'Filament type – sets generic temperatures, flow (LW-PLA: 50%), density, plus Bambu AMS & fan profile',
   'Alternativ: Eigene .gcode.3mf-Vorlage aus Bambu Studio': 'Alternative: Custom .gcode.3mf template from Bambu Studio',
   'Für eigene Start-G-Codes oder zukünftige Modelle kannst du weiterhin eine geslicete .gcode.3mf aus Bambu Studio laden (oder einfach ins Fenster ziehen).': 'For custom start G-codes or future models, you can still load a sliced .gcode.3mf from Bambu Studio (or drag it into the window).',
   'Bambu-Profil aktiv: {0} ({1}×{2}×{3} mm)': 'Bambu profile active: {0} ({1}×{2}×{3} mm)',
