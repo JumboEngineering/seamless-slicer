@@ -9,6 +9,7 @@ namespace SeamlessSlicer.Wasm
         public string Model;
         public string ShortName;
         public string SettingId;
+        public string ModelId;
         public double BedX, BedY, BedZ;
         public int ExtruderCount;
         public string NozzleType;
@@ -28,6 +29,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab A1 mini",
                 ShortName = "A1 mini",
                 SettingId = "GM020",
+                ModelId = "N1",
                 BedX = 180, BedY = 180, BedZ = 180,
                 ExtruderCount = 1,
                 NozzleType = "stainless_steel",
@@ -42,6 +44,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab A1",
                 ShortName = "A1",
                 SettingId = "GM030",
+                ModelId = "N2S",
                 BedX = 256, BedY = 256, BedZ = 256,
                 ExtruderCount = 1,
                 NozzleType = "stainless_steel",
@@ -56,6 +59,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab P1P",
                 ShortName = "P1P",
                 SettingId = "GM013",
+                ModelId = "C11",
                 BedX = 256, BedY = 256, BedZ = 256,
                 ExtruderCount = 1,
                 NozzleType = "stainless_steel",
@@ -70,6 +74,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab P1S",
                 ShortName = "P1S",
                 SettingId = "GM014",
+                ModelId = "C12",
                 BedX = 256, BedY = 256, BedZ = 256,
                 ExtruderCount = 1,
                 NozzleType = "stainless_steel",
@@ -84,6 +89,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab P2S",
                 ShortName = "P2S",
                 SettingId = "GM049",
+                ModelId = "N7",
                 BedX = 256, BedY = 256, BedZ = 256,
                 ExtruderCount = 1,
                 NozzleType = "hardened_steel",
@@ -98,6 +104,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab X1 Carbon",
                 ShortName = "X1C",
                 SettingId = "GM001",
+                ModelId = "BL-P001",
                 BedX = 256, BedY = 256, BedZ = 256,
                 ExtruderCount = 1,
                 NozzleType = "hardened_steel",
@@ -112,6 +119,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab X1E",
                 ShortName = "X1E",
                 SettingId = "GM026",
+                ModelId = "C13",
                 BedX = 256, BedY = 256, BedZ = 256,
                 ExtruderCount = 1,
                 NozzleType = "hardened_steel",
@@ -126,6 +134,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab H2S",
                 ShortName = "H2S",
                 SettingId = "GM037",
+                ModelId = "O1S",
                 BedX = 340, BedY = 320, BedZ = 340,
                 ExtruderCount = 1,
                 NozzleType = "hardened_steel",
@@ -140,6 +149,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab H2D",
                 ShortName = "H2D",
                 SettingId = "GM033",
+                ModelId = "O1D",
                 BedX = 350, BedY = 320, BedZ = 325,
                 ExtruderCount = 2,
                 NozzleType = "hardened_steel",
@@ -154,6 +164,7 @@ namespace SeamlessSlicer.Wasm
                 Model = "Bambu Lab H3C",
                 ShortName = "H3C",
                 SettingId = "GM060",
+                ModelId = "N10",
                 BedX = 330, BedY = 320, BedZ = 325,
                 ExtruderCount = 1,
                 NozzleType = "hardened_steel",

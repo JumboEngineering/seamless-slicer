@@ -529,126 +529,49 @@ namespace SeamlessSlicer.Wasm
             " <Relationship Target=\"/Metadata/plate_1_small.png\" Id=\"rel-5\" Type=\"http://schemas.bambulab.com/package/2021/cover-thumbnail-small\"/>\n" +
             "</Relationships>";
 
-        static string BuildModelRelsXml() =>
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-            "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n" +
-            " <Relationship Target=\"/3D/Objects/model_1.model\" Id=\"rel-1\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n" +
-            "</Relationships>";
-
         static string BuildModelSettingsRelsXml() =>
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n" +
             " <Relationship Target=\"/Metadata/plate_1.gcode\" Id=\"rel-1\" Type=\"http://schemas.bambulab.com/package/2021/gcode\"/>\n" +
             "</Relationships>";
 
-        static string BuildRootModelXml(SliceResult r)
-        {
-            double cx = (r.MinX + r.MaxX) * 0.5;
-            double cy = (r.MinY + r.MaxY) * 0.5;
-            double cz = Math.Max(0.5, r.Height * 0.5);
-            return
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-                "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\" xmlns:slic3rpe=\"http://schemas.slic3r.org/3mf/2017/06\" xmlns:p=\"http://schemas.microsoft.com/3dmanufacturing/production/2015/06\" requiredextensions=\"p\">\n" +
-                " <metadata name=\"Application\">BambuStudio-01.07.07.89</metadata>\n" +
-                " <metadata name=\"BambuStudio:3mfVersion\">1</metadata>\n" +
-                " <metadata name=\"Title\">SeamlessSlicer</metadata>\n" +
-                " <resources>\n" +
-                "  <object id=\"2\" p:UUID=\"00000001-61cb-4c03-9d28-80fed5dfa1dc\" type=\"model\">\n" +
-                "   <components>\n" +
-                "    <component p:path=\"/3D/Objects/model_1.model\" objectid=\"1\" p:UUID=\"00000001-b206-40ff-9872-83e8017abed1\" transform=\"1 0 0 0 1 0 0 0 1 0 0 0\"/>\n" +
-                "   </components>\n" +
-                "  </object>\n" +
-                " </resources>\n" +
-                " <build p:UUID=\"2c7c17d8-22b5-4d84-8835-1976022ea369\">\n" +
-                string.Format(Inv, "  <item objectid=\"2\" p:UUID=\"00000002-b1ec-4553-aec9-835e5b724bb4\" transform=\"1 0 0 0 1 0 0 0 1 {0} {1} {2}\" printable=\"1\"/>\n", F3(cx), F3(cy), F3(cz)) +
-                " </build>\n" +
-                "</model>";
-        }
+        // Bambu Studio recognizes a .gcode.3mf as a pre-sliced print file (and opens it directly in
+        // Preview with "Print plate" enabled) ONLY when 3D/3dmodel.model contains no 3D mesh objects
+        // (matching Bambu Studio's own SaveStrategy::SkipModel | SaveStrategy::WithGcode export).
+        static string BuildRootModelXml() =>
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\" xmlns:slic3rpe=\"http://schemas.slic3r.org/3mf/2017/06\" xmlns:p=\"http://schemas.microsoft.com/3dmanufacturing/production/2015/06\" requiredextensions=\"p\">\n" +
+            " <metadata name=\"Application\">BambuStudio-01.07.07.89</metadata>\n" +
+            " <metadata name=\"BambuStudio:3mfVersion\">1</metadata>\n" +
+            " <metadata name=\"Title\">SeamlessSlicer</metadata>\n" +
+            " <resources>\n" +
+            " </resources>\n" +
+            " <build/>\n" +
+            "</model>";
 
-        static string BuildBBoxObjectModelXml(SliceResult r)
-        {
-            double hx = Math.Max(0.5, (r.MaxX - r.MinX) * 0.5);
-            double hy = Math.Max(0.5, (r.MaxY - r.MinY) * 0.5);
-            double hz = Math.Max(0.5, r.Height * 0.5);
-            return
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-                "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\" xmlns:p=\"http://schemas.microsoft.com/3dmanufacturing/production/2015/06\" requiredextensions=\"p\">\n" +
-                " <resources>\n" +
-                "  <object id=\"1\" p:UUID=\"00000001-81cb-4c03-9d28-80fed5dfa1dc\" type=\"model\">\n" +
-                "   <mesh>\n" +
-                "    <vertices>\n" +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3(-hx), F3(-hy), F3(-hz)) +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3( hx), F3(-hy), F3(-hz)) +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3( hx), F3( hy), F3(-hz)) +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3(-hx), F3( hy), F3(-hz)) +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3(-hx), F3(-hy), F3( hz)) +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3( hx), F3(-hy), F3( hz)) +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3( hx), F3( hy), F3( hz)) +
-                string.Format(Inv, "     <vertex x=\"{0}\" y=\"{1}\" z=\"{2}\"/>\n", F3(-hx), F3( hy), F3( hz)) +
-                "    </vertices>\n" +
-                "    <triangles>\n" +
-                "     <triangle v1=\"0\" v2=\"2\" v3=\"1\"/>\n" +
-                "     <triangle v1=\"0\" v2=\"3\" v3=\"2\"/>\n" +
-                "     <triangle v1=\"4\" v2=\"5\" v3=\"6\"/>\n" +
-                "     <triangle v1=\"4\" v2=\"6\" v3=\"7\"/>\n" +
-                "     <triangle v1=\"0\" v2=\"1\" v3=\"5\"/>\n" +
-                "     <triangle v1=\"0\" v2=\"5\" v3=\"4\"/>\n" +
-                "     <triangle v1=\"2\" v2=\"3\" v3=\"7\"/>\n" +
-                "     <triangle v1=\"2\" v2=\"7\" v3=\"6\"/>\n" +
-                "     <triangle v1=\"1\" v2=\"2\" v3=\"6\"/>\n" +
-                "     <triangle v1=\"1\" v2=\"6\" v3=\"5\"/>\n" +
-                "     <triangle v1=\"3\" v2=\"0\" v3=\"4\"/>\n" +
-                "     <triangle v1=\"3\" v2=\"4\" v3=\"7\"/>\n" +
-                "    </triangles>\n" +
-                "   </mesh>\n" +
-                "  </object>\n" +
-                " </resources>\n" +
-                "</model>";
-        }
+        static string BuildModelSettingsXml() =>
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<config>\n" +
+            "  <plate>\n" +
+            "    <metadata key=\"plater_id\" value=\"1\"/>\n" +
+            "    <metadata key=\"plater_name\" value=\"\"/>\n" +
+            "    <metadata key=\"locked\" value=\"false\"/>\n" +
+            "    <metadata key=\"gcode_file\" value=\"Metadata/plate_1.gcode\"/>\n" +
+            "    <metadata key=\"thumbnail_file\" value=\"Metadata/plate_1.png\"/>\n" +
+            "    <metadata key=\"top_file\" value=\"Metadata/top_1.png\"/>\n" +
+            "    <metadata key=\"pick_file\" value=\"Metadata/pick_1.png\"/>\n" +
+            "  </plate>\n" +
+            "</config>";
 
-        static string BuildModelSettingsXml(string modelName, SliceResult r)
-        {
-            string safe = XmlEsc(modelName);
-            double cz = Math.Max(0.5, r.Height * 0.5);
-            return
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-                "<config>\n" +
-                "  <object id=\"2\">\n" +
-                "    <metadata key=\"name\" value=\"" + safe + "\"/>\n" +
-                "    <metadata key=\"extruder\" value=\"1\"/>\n" +
-                "    <part id=\"1\" subtype=\"normal_part\">\n" +
-                "      <metadata key=\"name\" value=\"" + safe + "\"/>\n" +
-                "      <metadata key=\"matrix\" value=\"1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1\"/>\n" +
-                "      <metadata key=\"source_file\" value=\"" + safe + "\"/>\n" +
-                "      <metadata key=\"source_object_id\" value=\"0\"/>\n" +
-                "      <metadata key=\"source_volume_id\" value=\"0\"/>\n" +
-                "      <metadata key=\"source_offset_x\" value=\"0\"/>\n" +
-                "      <metadata key=\"source_offset_y\" value=\"0\"/>\n" +
-                string.Format(Inv, "      <metadata key=\"source_offset_z\" value=\"{0}\"/>\n", F3(cz)) +
-                "    </part>\n" +
-                "  </object>\n" +
-                "  <plate>\n" +
-                "    <metadata key=\"plater_id\" value=\"1\"/>\n" +
-                "    <metadata key=\"plater_name\" value=\"\"/>\n" +
-                "    <metadata key=\"locked\" value=\"false\"/>\n" +
-                "    <metadata key=\"gcode_file\" value=\"Metadata/plate_1.gcode\"/>\n" +
-                "    <metadata key=\"thumbnail_file\" value=\"Metadata/plate_1.png\"/>\n" +
-                "    <metadata key=\"top_file\" value=\"Metadata/top_1.png\"/>\n" +
-                "    <metadata key=\"pick_file\" value=\"Metadata/pick_1.png\"/>\n" +
-                "    <model_instance>\n" +
-                "      <metadata key=\"object_id\" value=\"2\"/>\n" +
-                "      <metadata key=\"instance_id\" value=\"0\"/>\n" +
-                "      <metadata key=\"identify_id\" value=\"14\"/>\n" +
-                "    </model_instance>\n" +
-                "  </plate>\n" +
-                "  <assemble/>\n" +
-                "</config>";
-        }
+        static string BuildCutInformationXml() =>
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+            "<objects/>\n";
 
-        static string BuildSliceInfoXml(string modelName, MaterialSpec mat, GStats st)
+        static string BuildSliceInfoXml(BambuPrinterProfile prof, string modelName, MaterialSpec mat, GStats st, Settings s)
         {
             string safe = XmlEsc(modelName);
             int predS = Math.Max(1, (int)Math.Round(st.TimeS));
+            string nozStr = F2(s.NozzleDia);
             return
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                 "<config>\n" +
@@ -658,6 +581,8 @@ namespace SeamlessSlicer.Wasm
                 "  </header>\n" +
                 "  <plate>\n" +
                 "    <metadata key=\"index\" value=\"1\"/>\n" +
+                "    <metadata key=\"printer_model_id\" value=\"" + XmlEsc(prof.ModelId) + "\"/>\n" +
+                "    <metadata key=\"nozzle_diameters\" value=\"" + nozStr + "\"/>\n" +
                 "    <metadata key=\"timelapse_type\" value=\"0\"/>\n" +
                 "    <metadata key=\"prediction\" value=\"" + predS.ToString(Inv) + "\"/>\n" +
                 "    <metadata key=\"weight\" value=\"" + st.Grams.ToString("0.00", Inv) + "\"/>\n" +
@@ -665,7 +590,7 @@ namespace SeamlessSlicer.Wasm
                 "    <metadata key=\"support_used\" value=\"false\"/>\n" +
                 "    <metadata key=\"label_object_enabled\" value=\"true\"/>\n" +
                 "    <object identify_id=\"14\" name=\"" + safe + "\" skipped=\"false\" />\n" +
-                "    <filament id=\"1\" type=\"" + mat.Type + "\" color=\"#00AE42\" used_m=\"" + st.FilM.ToString("0.00", Inv) + "\" used_g=\"" + st.Grams.ToString("0.00", Inv) + "\" />\n" +
+                "    <filament id=\"1\" tray_info_idx=\"GFL99\" type=\"" + mat.Type + "\" color=\"#00AE42\" used_m=\"" + st.FilM.ToString("0.00", Inv) + "\" used_g=\"" + st.Grams.ToString("0.00", Inv) + "\" />\n" +
                 "  </plate>\n" +
                 "</config>";
         }
@@ -764,6 +689,7 @@ namespace SeamlessSlicer.Wasm
                     WriteSingleArr("filament_colour", "#00AE42");
                     WriteSingleArr("filament_density", F2(s.Density > 0.2 ? s.Density : mat.Density));
                     WriteSingleArr("filament_diameter", F2(s.FilDia));
+                    WriteSingleArr("filament_flow_ratio", F2(Math.Max(0.1, s.Flow / 100.0)));
                     WriteSingleArr("filament_ids", "GFL99");
                     WriteSingleArr("filament_max_volumetric_speed", F2(s.MaxFlow > 0 ? s.MaxFlow : mat.MaxFlow));
                     WriteSingleArr("filament_settings_id", "Generic " + mat.Type);
@@ -813,21 +739,30 @@ namespace SeamlessSlicer.Wasm
         {
             string nozStr = F2(s.NozzleDia);
             string printerSettingsId = prof.Model + " " + nozStr + " nozzle";
-            var sb = new StringBuilder(1024);
+            var sb = new StringBuilder(1536);
             sb.Append("; CONFIG_BLOCK_START\n");
             sb.Append("; curr_bed_type = ").Append(currBedType).Append('\n');
             sb.Append("; default_acceleration = ").Append((int)Math.Round(s.Accel > 0 ? s.Accel : 10000)).Append('\n');
+            sb.Append("; extruder_colour = \"\"\n");
             sb.Append("; filament_colour = #00AE42\n");
             sb.Append("; filament_density = ").Append(F2(s.Density > 0.2 ? s.Density : mat.Density)).Append('\n');
             sb.Append("; filament_diameter = ").Append(F2(s.FilDia)).Append('\n');
+            sb.Append("; filament_flow_ratio = ").Append(F2(Math.Max(0.1, s.Flow / 100.0))).Append('\n');
+            sb.Append("; filament_ids = \"GFL99\"\n");
+            sb.Append("; filament_max_volumetric_speed = ").Append(F2(s.MaxFlow > 0 ? s.MaxFlow : mat.MaxFlow)).Append('\n');
+            sb.Append("; filament_settings_id = \"Generic ").Append(mat.Type).Append("\"\n");
             sb.Append("; filament_type = ").Append(mat.Type).Append('\n');
             sb.Append("; gcode_flavor = marlin\n");
+            sb.Append("; initial_layer_line_width = ").Append(F2(s.LineW)).Append('\n');
             sb.Append("; initial_layer_print_height = ").Append(F2(s.FirstH)).Append('\n');
+            sb.Append("; inner_wall_line_width = ").Append(F2(s.LineW)).Append('\n');
             sb.Append("; layer_height = ").Append(F2(s.LayerH)).Append('\n');
+            sb.Append("; line_width = ").Append(F2(s.LineW)).Append('\n');
             sb.Append("; nozzle_diameter = ").Append(nozStr).Append('\n');
             sb.Append("; nozzle_temperature = ").Append(F2(s.NozzleT)).Append('\n');
             sb.Append("; nozzle_temperature_initial_layer = ").Append(F2(s.NozzleT)).Append('\n');
             sb.Append("; nozzle_type = ").Append(prof.NozzleType).Append('\n');
+            sb.Append("; outer_wall_line_width = ").Append(F2(s.LineW)).Append('\n');
             sb.Append("; cool_plate_temp = ").Append(F2(s.BedT)).Append('\n');
             sb.Append("; eng_plate_temp = ").Append(F2(s.BedT)).Append('\n');
             sb.Append("; hot_plate_temp = ").Append(F2(s.BedT)).Append('\n');
@@ -836,8 +771,11 @@ namespace SeamlessSlicer.Wasm
             sb.Append("; printable_height = ").Append(F2(prof.BedZ)).Append('\n');
             sb.Append("; printer_model = ").Append(prof.Model).Append('\n');
             sb.Append("; printer_settings_id = ").Append(printerSettingsId).Append('\n');
+            sb.Append("; printer_technology = FFF\n");
             sb.Append("; printer_variant = ").Append(nozStr).Append('\n');
             sb.Append("; spiral_mode = 1\n");
+            sb.Append("; use_relative_e_distances = 1\n");
+            sb.Append("; wall_loops = 1\n");
             sb.Append("; CONFIG_BLOCK_END\n");
             return sb.ToString();
         }
@@ -928,12 +866,11 @@ namespace SeamlessSlicer.Wasm
 
                     AddText("[Content_Types].xml", BuildContentTypesXml());
                     AddText("_rels/.rels", BuildRootRelsXml());
-                    AddText("3D/3dmodel.model", BuildRootModelXml(r));
-                    AddText("3D/_rels/3dmodel.model.rels", BuildModelRelsXml());
-                    AddText("3D/Objects/model_1.model", BuildBBoxObjectModelXml(r));
-                    AddText("Metadata/model_settings.config", BuildModelSettingsXml(modelName, r));
+                    AddText("3D/3dmodel.model", BuildRootModelXml());
+                    AddText("Metadata/model_settings.config", BuildModelSettingsXml());
                     AddText("Metadata/_rels/model_settings.config.rels", BuildModelSettingsRelsXml());
-                    AddText("Metadata/slice_info.config", BuildSliceInfoXml(modelName, mat, st));
+                    AddText("Metadata/cut_information.xml", BuildCutInformationXml());
+                    AddText("Metadata/slice_info.config", BuildSliceInfoXml(prof, modelName, mat, st, s));
                     AddText("Metadata/plate_1.json", BuildPlateJson(modelName, jsonBedType, r, s));
                     AddText("Metadata/project_settings.config", BuildProjectSettingsJson(prof, currBedType, mat, s));
                     AddBytes("Metadata/plate_1.png", pngBig);

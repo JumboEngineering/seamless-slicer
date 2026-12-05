@@ -8,7 +8,7 @@ let occtInstance = null;
 let lastProgressAt = 0;
 
 async function initDotNet() {
-  const { dotnet } = await import('../_framework/dotnet.js?v=6');
+  const { dotnet } = await import('../_framework/dotnet.js?v=7');
   const runtime = await dotnet
     .withDiagnosticTracing(false)
     .create();
