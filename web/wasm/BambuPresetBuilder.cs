@@ -44,7 +44,7 @@ namespace SeamlessSlicer.Wasm
                 case "LW-PLA":
                 case "LWPLA":
                 case "PLA-AERO":
-                    return new MaterialSpec { Type = "PLA", FlushTemp = 240, MaxFlow = 12, FlushFlow = 10, VitrTemp = 55, ChamberTemp = 0, RangeHigh = 260, RangeLow = 210, Density = 1.24 };
+                    return new MaterialSpec { Type = "PLA", FlushTemp = 260, MaxFlow = 12, FlushFlow = 10, VitrTemp = 55, ChamberTemp = 0, RangeHigh = 270, RangeLow = 210, Density = 1.24 };
                 case "PETG":
                     return new MaterialSpec { Type = "PETG", FlushTemp = 255, MaxFlow = 13, FlushFlow = 12, VitrTemp = 70, ChamberTemp = 0, RangeHigh = 270, RangeLow = 220, Density = 1.27 };
                 case "ABS":

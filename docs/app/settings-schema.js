@@ -24,7 +24,7 @@ export const BAMBU_PLATES = [
 
 export const BAMBU_MATERIALS = [
   { value: 'PLA',    label: 'PLA',    density: 1.24, nozzleT: 215, bedT: 60,  flow: 100 },
-  { value: 'LW-PLA', label: 'LW-PLA', density: 1.24, nozzleT: 240, bedT: 60,  flow: 50  },
+  { value: 'LW-PLA', label: 'LW-PLA', density: 1.24, nozzleT: 260, bedT: 60,  flow: 50  },
   { value: 'PETG',   label: 'PETG',   density: 1.27, nozzleT: 245, bedT: 75,  flow: 100 },
   { value: 'ABS',    label: 'ABS',    density: 1.04, nozzleT: 260, bedT: 100, flow: 100 },
   { value: 'ASA',    label: 'ASA',    density: 1.07, nozzleT: 260, bedT: 100, flow: 100 },

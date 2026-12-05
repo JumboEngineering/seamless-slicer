@@ -8,7 +8,7 @@ import {
   WEB_L10N_EN,
   settingsToIni,
   parseIniInto,
-} from './settings-schema.js?v=14';
+} from './settings-schema.js?v=15';
 import { LayerView2D } from './view2d.js?v=14';
 import { GcodeView3D } from './view3d.js?v=14';
 import {
