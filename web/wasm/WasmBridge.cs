@@ -405,6 +405,37 @@ namespace SeamlessSlicer.Wasm
         }
 
         [JSExport]
+        public static string GetBambuPrintersJson()
+        {
+            return WriteJson(w =>
+            {
+                w.WriteStartArray();
+                foreach (var p in BambuProfiles.All)
+                {
+                    w.WriteStartObject();
+                    w.WriteString("id", p.Id);
+                    w.WriteString("model", p.Model);
+                    w.WriteString("shortName", p.ShortName);
+                    w.WriteNumber("bedX", p.BedX);
+                    w.WriteNumber("bedY", p.BedY);
+                    w.WriteNumber("bedZ", p.BedZ);
+                    w.WriteString("nozzleType", p.NozzleType);
+                    w.WriteEndObject();
+                }
+                w.WriteEndArray();
+            });
+        }
+
+        [JSExport]
+        public static byte[] ExportBambuPreset3mf(string printerId, string plateId, string material, string modelName, byte[] thumbPng, byte[] thumbSmallPng)
+        {
+            if (lastResult == null || lastSettings == null || lastResult.Layers.Count == 0)
+                return Array.Empty<byte>();
+            double estPrintS = lastStats != null ? lastStats.PrintS : 0;
+            return BambuPresetBuilder.BuildFromPreset(printerId, plateId, material, lastResult, lastSettings, estPrintS, modelName, thumbPng, thumbSmallPng);
+        }
+
+        [JSExport]
         public static byte[] ExportBambu3mf(string modelName, byte[] thumbPng, byte[] thumbSmallPng)
         {
             if (bambuTemplate == null || lastResult == null || lastSettings == null || lastResult.Layers.Count == 0)

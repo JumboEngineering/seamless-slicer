@@ -8,7 +8,7 @@ let occtInstance = null;
 let lastProgressAt = 0;
 
 async function initDotNet() {
-  const { dotnet } = await import('../_framework/dotnet.js?v=3');
+  const { dotnet } = await import('../_framework/dotnet.js?v=4');
   const runtime = await dotnet
     .withDiagnosticTracing(false)
     .create();
@@ -187,6 +187,24 @@ self.onmessage = async (ev) => {
       const t128 = msg.thumb128 ? new Uint8Array(msg.thumb128) : new Uint8Array(0);
       const arr = bridge.ExportBambu3mf(msg.modelName || 'SeamlessSlicer', t512, t128);
       if (!arr || arr.byteLength === 0) throw new Error('Could not build .gcode.3mf');
+      const copy = new Uint8Array(arr.byteLength);
+      copy.set(arr);
+      self.postMessage({ id, ok: true, data: copy.buffer }, [copy.buffer]);
+      return;
+    }
+
+    if (cmd === 'exportBambuPreset3mf') {
+      const t512 = msg.thumb512 ? new Uint8Array(msg.thumb512) : new Uint8Array(0);
+      const t128 = msg.thumb128 ? new Uint8Array(msg.thumb128) : new Uint8Array(0);
+      const arr = bridge.ExportBambuPreset3mf(
+        msg.printerId || 'p1s',
+        msg.plateId || 'textured_pei',
+        msg.material || 'PLA',
+        msg.modelName || 'SeamlessSlicer',
+        t512,
+        t128
+      );
+      if (!arr || arr.byteLength === 0) throw new Error('Could not build preset .gcode.3mf');
       const copy = new Uint8Array(arr.byteLength);
       copy.set(arr);
       self.postMessage({ id, ok: true, data: copy.buffer }, [copy.buffer]);

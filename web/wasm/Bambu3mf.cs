@@ -205,7 +205,7 @@ namespace SeamlessSlicer.Wasm
             return tpl;
         }
 
-        static string FormatDurationBambu(double totalSeconds)
+        internal static string FormatDurationBambu(double totalSeconds)
         {
             int s = Math.Max(1, (int)Math.Round(totalSeconds));
             int h = s / 3600;

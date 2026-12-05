@@ -1,5 +1,34 @@
 // Exact settings schema matching src/MainForm.cs (DefineSettings) + SeamlessSlicer.ini compatibility
 
+export const BAMBU_PRINTERS = [
+  { value: 'none',   label: 'Keiner (Standard G-Code)', short: '' },
+  { value: 'a1m',    label: 'Bambu Lab A1 mini',        short: 'A1 mini', bedX: 180, bedY: 180, bedZ: 180 },
+  { value: 'a1',     label: 'Bambu Lab A1',             short: 'A1',      bedX: 256, bedY: 256, bedZ: 256 },
+  { value: 'p1p',    label: 'Bambu Lab P1P',            short: 'P1P',     bedX: 256, bedY: 256, bedZ: 256 },
+  { value: 'p1s',    label: 'Bambu Lab P1S',            short: 'P1S',     bedX: 256, bedY: 256, bedZ: 256 },
+  { value: 'p2s',    label: 'Bambu Lab P2S',            short: 'P2S',     bedX: 256, bedY: 256, bedZ: 256 },
+  { value: 'x1c',    label: 'Bambu Lab X1 Carbon',      short: 'X1C',     bedX: 256, bedY: 256, bedZ: 256 },
+  { value: 'x1e',    label: 'Bambu Lab X1E',            short: 'X1E',     bedX: 256, bedY: 256, bedZ: 256 },
+  { value: 'h2s',    label: 'Bambu Lab H2S',            short: 'H2S',     bedX: 340, bedY: 320, bedZ: 340 },
+  { value: 'h2d',    label: 'Bambu Lab H2D',            short: 'H2D',     bedX: 350, bedY: 320, bedZ: 325 },
+  { value: 'custom', label: 'Eigene Vorlage (.gcode.3mf)…', short: 'Vorlage' },
+];
+
+export const BAMBU_PLATES = [
+  { value: 'textured_pei', label: 'Textured PEI Plate' },
+  { value: 'smooth_pei',   label: 'Smooth PEI / High Temp' },
+  { value: 'cool_plate',   label: 'Cool Plate / SuperTack' },
+  { value: 'eng_plate',    label: 'Engineering Plate' },
+];
+
+export const BAMBU_MATERIALS = [
+  { value: 'PLA',  label: 'PLA',  density: 1.24 },
+  { value: 'PETG', label: 'PETG', density: 1.27 },
+  { value: 'ABS',  label: 'ABS',  density: 1.04 },
+  { value: 'ASA',  label: 'ASA',  density: 1.07 },
+  { value: 'TPU',  label: 'TPU',  density: 1.21 },
+];
+
 export const SETTINGS_SCHEMA = [
   { type: 'cat', key: 'Modell', label: 'Modell' },
   { type: 'num', key: 'Scale', label: 'Skalierung', unit: '%', min: 1, max: 1000, dec: 0, inc: 5 },
@@ -56,6 +85,9 @@ export const SETTINGS_SCHEMA = [
   { type: 'num', key: 'Fan', label: 'Lüfter ab Schicht 3', unit: '%', min: 0, max: 100, dec: 0, inc: 5 },
 
   { type: 'cat', key: 'Drucker', label: 'Drucker' },
+  { type: 'select', key: 'BambuPrinter', label: 'Bambu-Drucker', options: BAMBU_PRINTERS, tip: 'Wählt ein eingebautes Bambu-Lab-Profil für direkten .gcode.3mf-Export (oder eigene Vorlage)' },
+  { type: 'select', key: 'BambuPlate', label: 'Bauplatte', options: BAMBU_PLATES, tip: 'Bauplatte für Bambu-Start-G-Code (z. B. Z-Offset bei Textured PEI)' },
+  { type: 'select', key: 'BambuMaterial', label: 'Material', options: BAMBU_MATERIALS, tip: 'Filamenttyp für Bambu AMS & Lüftersteuerung (aktualisiert Materialdichte)' },
   { type: 'num', key: 'NozzleDia', label: 'Düsen-Ø', unit: 'mm', tip: 'Wird in den G-Code-Kopf geschrieben (z. B. für Drucker-Display / Düsenprüfung)', min: 0.1, max: 2.0, dec: 2, inc: 0.05 },
   { type: 'num', key: 'FilDia', label: 'Filament-Ø', unit: 'mm', min: 1, max: 3, dec: 2, inc: 0.01 },
   { type: 'num', key: 'Density', label: 'Materialdichte', unit: 'g/cm³', tip: 'PLA 1,24', min: 0.5, max: 3, dec: 2, inc: 0.01 },
@@ -64,7 +96,7 @@ export const SETTINGS_SCHEMA = [
   { type: 'num', key: 'BedZ', label: 'Max. Höhe Z', unit: 'mm', min: 50, max: 1000, dec: 0, inc: 10 },
 ];
 
-export const DEFAULT_COLLAPSED = new Set(['Drucker']);
+export const DEFAULT_COLLAPSED = new Set();
 
 // Extra UI strings specific to the Web App (merged on top of Lang.cs dictionary from WASM)
 export const WEB_L10N_EN = {
@@ -96,6 +128,19 @@ export const WEB_L10N_EN = {
   'INI speichern': 'Save .ini',
   'Bambu .3mf': 'Bambu .3mf',
   'Bambu .3mf speichern…': 'Save Bambu .3mf…',
+  'Bambu-Drucker': 'Bambu printer',
+  'Bauplatte': 'Build plate',
+  'Material': 'Material',
+  'Keiner (Standard G-Code)': 'None (Standard G-code)',
+  'Eigene Vorlage (.gcode.3mf)…': 'Custom template (.gcode.3mf)…',
+  'Bambu Lab Export (.gcode.3mf)': 'Bambu Lab Export (.gcode.3mf)',
+  'Drucker wählen – direkt druckbereit für Bambu Studio (WLAN & AMS):': 'Select your printer – ready to print in Bambu Studio (Wi-Fi & AMS):',
+  'Wählt ein eingebautes Bambu-Lab-Profil für direkten .gcode.3mf-Export (oder eigene Vorlage)': 'Selects a built-in Bambu Lab profile for direct .gcode.3mf export (or custom template)',
+  'Bauplatte für Bambu-Start-G-Code (z. B. Z-Offset bei Textured PEI)': 'Build plate for Bambu start G-code (e.g. Z-offset on Textured PEI)',
+  'Filamenttyp für Bambu AMS & Lüftersteuerung (aktualisiert Materialdichte)': 'Filament type for Bambu AMS & fan control (updates density)',
+  'Alternativ: Eigene .gcode.3mf-Vorlage aus Bambu Studio': 'Alternative: Custom .gcode.3mf template from Bambu Studio',
+  'Für eigene Start-G-Codes oder zukünftige Modelle kannst du weiterhin eine geslicete .gcode.3mf aus Bambu Studio laden (oder einfach ins Fenster ziehen).': 'For custom start G-codes or future models, you can still load a sliced .gcode.3mf from Bambu Studio (or drag it into the window).',
+  'Bambu-Profil aktiv: {0} ({1}×{2}×{3} mm)': 'Bambu profile active: {0} ({1}×{2}×{3} mm)',
   'Bambu-Drucker-Vorlage (.gcode.3mf)': 'Bambu Printer Template (.gcode.3mf)',
   'So druckst du direkt per WLAN & AMS über Bambu Studio:': 'How to print directly via Wi-Fi & AMS in Bambu Studio:',
   '1. In Bambu Studio irgendein kleines Teil (z. B. einen Würfel) mit deinem Drucker, deiner Bauplatte und deinem Filament slicen.': '1. In Bambu Studio, slice any small part (e.g. a cube) with your printer, build plate, and filament.',
@@ -129,6 +174,9 @@ export function settingsToIni(settings, dark, lang, collapsed) {
     if (item.type === 'num' || item.type === 'bool') {
       const v = settings[item.key];
       if (typeof v === 'number' && Number.isFinite(v)) lines.push(`${item.key}=${v}`);
+    } else if (item.type === 'select') {
+      const v = settings[item.key];
+      if (typeof v === 'string' && v) lines.push(`${item.key}=${v}`);
     }
   }
   lines.push(`Dark=${dark ? 1 : 0}`);
@@ -145,7 +193,8 @@ export function parseIniInto(text, baseSettings) {
   let lang = null;
   let collapsed = null;
   let oldShellSp = 0;
-  const known = new Set(SETTINGS_SCHEMA.filter(x => x.type === 'num' || x.type === 'bool').map(x => x.key));
+  const knownNum = new Set(SETTINGS_SCHEMA.filter(x => x.type === 'num' || x.type === 'bool').map(x => x.key));
+  const knownSel = new Map(SETTINGS_SCHEMA.filter(x => x.type === 'select').map(x => [x.key, new Set(x.options.map(o => o.value))]));
 
   for (const rawLine of text.split(/\r?\n/)) {
     const idx = rawLine.indexOf('=');
@@ -163,10 +212,15 @@ export function parseIniInto(text, baseSettings) {
       collapsed = new Set(v.split('|').map(s => s.trim()).filter(Boolean));
       continue;
     }
+    if (knownSel.has(k)) {
+      const sv = v.trim();
+      if (knownSel.get(k).has(sv)) next[k] = sv;
+      continue;
+    }
     const dv = Number(v.trim());
     if (!Number.isFinite(dv)) continue;
     if (k === 'ShellSpacing') { oldShellSp = dv; continue; }
-    if (known.has(k)) next[k] = dv;
+    if (knownNum.has(k)) next[k] = dv;
   }
   if (oldShellSp > 0 && next.Shell > 0.5) {
     next.RibSpacing = Math.max(3, Math.min(200, oldShellSp));
