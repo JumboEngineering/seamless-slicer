@@ -181,7 +181,7 @@ function callWorker(cmd, payload = {}, transfers = []) {
 }
 
 function initWorker() {
-  worker = new Worker('./app/worker.js?v=8', { type: 'module' });
+  worker = new Worker('./app/worker.js?v=9', { type: 'module' });
   worker.onmessage = (ev) => {
     const msg = ev.data;
     if (msg.type === 'progress') {
